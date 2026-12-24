@@ -1,0 +1,128 @@
+<!doctype html>
+<meta charset="utf-8"><title>Local journey checks</title>
+<style>body{font:15px system-ui;margin:10px;color:#223047;background:#eef2f6}button{padding:9px 11px;margin:3px;border:1px solid #aab9cf;border-radius:7px;background:white;font:inherit;cursor:pointer}iframe{border:0;display:block;background:white}#views{display:flex;gap:9px;align-items:start}pre{font:14px/1.4 monospace;white-space:pre-wrap;max-width:1250px}#views>div{border:1px solid #bbc9d5}#views.compact{transform:scale(.8);transform-origin:top left}#report{margin:5px}b{padding-right:8px}</style>
+<div><button id="start">Run UI journeys</button><button id="read">Test embedded reader</button><button id="compact">Toggle scale</button><button id="small">320 px</button><button id="medium">390 px</button><button id="desk">Desktop</button><a href="./">Return to application</a></div>
+<div id="sets"></div><pre id="report"></pre><div id="views"></div>
+<script>
+const el=x=>document.getElementById(x);
+const views=el('views'),report=el('report'),sets=el('sets');
+const log=x=>report.textContent+=x+'\n';
+let size=[390,844];
+function loadPage(w,h,src){
+ return new Promise((resolve,reject)=>{
+ const box=document.createElement('div'),frame=document.createElement('iframe');
+ frame.width=w;frame.height=h;box.appendChild(frame);views.appendChild(box);
+ frame.addEventListener('load',async()=>{
+  const d=frame.contentDocument;
+  await d.fonts.ready;
+  resolve(d);
+ },{once:true});frame.src=src;
+ });
+}
+function suite(d){
+ const query=s=>d.querySelector(s);
+ const ui=a=>query((query('dialog[open]')?'dialog[open] ':'#app ')+'[data-a="'+a+'"]');
+ let n=0,screen='',errors=[],stats=new Set(),seen=new Set(),step='';
+ d.defaultView.addEventListener('error',e=>errors.push(e.message));
+ function check(ok,reason){n++;if(!ok)throw new Error(step+' / '+reason)}
+ function has(text,where='main'){check(query(where).innerText.replace(/\s+/g,' ').includes(text),where+' needs '+text)}
+ function state(i){
+  step='S0'+i;
+  check(query('main.s'+i),step+' expected but found '+query('main').className);
+  seen.add(i);
+  const width=d.documentElement.clientWidth;
+  check(d.documentElement.scrollWidth<=width+1,'horizontal overflow');
+  for(const k of d.querySelectorAll('.line strong, .radio span, .item .words, button, td, .amount, .timing')){
+   const b=k.getBoundingClientRect();if(!b.width)continue;
+   if(b.left < -1 || b.right>width+1 || k.scrollWidth>k.clientWidth+2)errors.push(step+' content overflow '+k.innerText.slice(0,32));
+   if(k.matches('button')&&(b.height<43.5||b.width<43.5))errors.push(step+' small '+k.innerText.slice(0,23));
+  }
+  const first=query('main .primary');
+  if(first){const end=Math.ceil(first.getBoundingClientRect().bottom+d.defaultView.scrollY);if(end>+d.defaultView.innerHeight)stats.add(step+' '+end)}
+ }
+ function tap(a){step=a;const b=ui(a);check(b&&!b.disabled&&b.getBoundingClientRect().width,'button missing');b.click()}
+ const click=(...aa)=>aa.forEach(tap);
+ function fill(key,v){const input=query('#'+key);check(input&&!input.readOnly,'editable field '+key);input.value=String(v);input.dispatchEvent(new d.defaultView.Event('input',{bubbles:true}))}
+ const toggle=id=>query('#'+id).click();
+ const demo=id=>click('examples','demo-'+id);
+ const reset=()=>click('reset','resetNow');
+ const cap=(val=4500)=>{tap('limit');fill('limit',val);toggle('agreed');tap('confirmLimit')};
+ const next=()=>{click('next1','fee-yes');toggle('reserve');tap('next2')};
+ const fromStart=n=>{
+  if(n===1)return;
+  if(n===2){tap('next1');return}
+  if(n==='kabir'||n==='hold'){demo('laptop');if(n==='hold')click('editProposal','k-kabir_hold');return}
+  if(n===6||n===7){demo('raise');cap();tap('start-14');if(n===7)tap('reviewLimit');return}
+  next();if(n===3)return;tap('save');if(n===4)return;
+  if(n===5||n==='after'||n==='record'||n==='short'){tap('bad');if(n==='after')tap('timing-after');if(n==='record'||n==='short'){tap('remind');if(n==='short')click('actual','actual-700','record')}return}
+  if(n===8){tap('rides');return}
+ };
+ function run(){
+  state(1);has('₹1,20,000');has('24 months');
+  fill('note','I want a camera for ₹80,000 by March 2029');check(ui('next1').disabled,'wrong goal');
+  fill('note','Bike for ₹1,20,000 by March 2029');tap('next1');check(query('#months').value==='','calendar guessed');
+  tap('capture');tap('manual');check(query('#price').value===''&&query('#months').value==='','manual');
+  click('capture','voice','hi');has('Sample transcript');tap('next1');state(2);
+  tap('next2');has('registration','#error');has('emergency','#error');
+  tap('fee-unsure');toggle('reserve');tap('next2');state(3);check(!ui('save'),'unconfirmed save');
+  click('confirm','fee-yes','next2');state(3);
+  has('₹15,779 short');has('₹1,16,520.85');has('₹1,32,300');has('₹9,593.15 short','.benchmark');has('₹15,779.15 short','.benchmark');has('₹40,000','table');has('₹3,000','table');toggleDetails();
+  has('₹1,22,706.85');has('₹15,779.15');toggleDetails();tap('save');state(4);
+  check(ui('actual').classList.contains('primary'),'home action');
+  tap('actual');check(query('#actualAmount').value==='','phantom deposit');tap('record');has('Enter an amount','dialog');tap('close');
+  click('allocation');state(3);tap('home');tap('bad');state(5);has('₹700 fits today');has('₹18,148.15 short');has('₹18,869.15 short');
+  tap('timing-after');has('₹3,000 fits today');check(!ui('remind'),'unnecessary check');state(5);
+  tap('dismissBad');state(4);has('₹40,000','aside');
+  click('bad','badedit');fill('monthNote','I have ₹3,700 left. I already sent ₹3,000 home. Work owes me ₹2,300.');
+  tap('readNote');check(query('#free').value==='3700'&&query('#family').value==='3000'&&query('#refund').value==='2300','swapped roles');
+  tap('applyBad');has('select Before or After','dialog');click('side-after','applyBad');has('₹3,000 fits today');
+  tap('badedit');fill('monthNote','₹2000 ₹3000 family work ₹2300');tap('readNote');check(query('#free').value==='','unclear note');
+  fill('free',2000);fill('family',3000);fill('refund',2300);click('side-before','applyBad');state(5);
+  has('₹1,000 short');has('₹1,300 if cleared');check(!query('main').innerText.includes('₹2,300 total'),'bill before refund');
+  click('dismissBad','bad','timing-after','timing-before','remind');state(4);has('No deposit recorded');has('₹40,000','aside');has('months 1–11');
+  click('actual','actual-700','record');state(6);has('₹18,148.15 short');has('₹2,369');has('₹69.00');tap('extra');tap('reviewExtra');has('Enter a cleared amount','#error');fill('extra',1000);tap('extra-2');tap('reviewExtra');has('Confirm the amount','#error');
+  toggle('cleared');tap('reviewExtra');state(7);has('₹17,118.15');tap('decline');state(4);has('₹18,148 short');
+  click('recovery','extra');fill('extra',1000);tap('extra-2');toggle('cleared');click('reviewExtra','approve');state(4);has('₹17,118 short');
+  demo('base');tap('price');fill('quote',125000);tap('confirmPrice');state(6);has('₹21,291.65');
+  tap('extra');state(2);fill('held',41000);tap('next2');state(7);has('₹41,000');has('₹20,230.75');tap('decline');state(4);has('₹40,000','aside');
+  click('edit','next2');state(4);check(!ui('approve'),'no-op approval');
+  tap('edit');fill('held',41000);click('next2','editProposal','next2');state(7);has('₹41,000');tap('approve');state(4);has('₹41,000','aside');has('₹1,17,581.75');
+  demo('raise');state(4);tap('limit');check(query('#limit').value==='','inferred cap');tap('confirmLimit');has('Confirm a limit','dialog');tap('close');cap(4100);has('still leaves a gap');
+  cap();state(6);has('Month 14 is the last start');has('₹927.10 left');has('₹610.40 short');toggleDetails();has('₹2,155.40 short');tap('start-14');has('₹3,685.40 short');toggleDetails();
+  tap('reviewLimit');state(7);has('₹3,685.40 short');has('₹77,695');has('Month 13 stays');has('₹927.10 left');tap('decline');state(4);has('₹3,000');has('₹15,779 short');
+  demo('raise');cap();click('start-14','reviewLimit','approve');state(4);has('₹927 left');has('₹3,000');tap('rides');state(8);has('already fits');check(!ui('startRides'),'unnecessary quiz');tap('skipRides');
+  click('examples','advance');state(4);has('₹1,33,227.10');tap('bill');toggle('funds');click('billcheck','uncertain');has('unconfirmed');tap('bill');toggle('funds');click('billcheck','paid');has('Payment recorded');tap('collected');has('Goal complete');
+  demo('base');tap('rides');state(8);has('8 of 10');tap('startRides');state(8);check(ui('noRide').className===ui('yesRide').className,'biased choices');
+  for(let i=0;i<8;i++)tap('yesRide');has('stop here');has('₹800 to ₹1,000');tap('undoRide');tap('noRide');tap('yesRide');has('remaining 1 ride');check(!query('main').innerText.includes('1 rides'),'singular ride');
+  click('skipRides','rides','rideCosts');fill('priority',5000);tap('applyCosts');check(!ui('startRides'),'impossible quiz');tap('skipRides');state(4);
+  for(const [id,expect] of Object.entries({dip:'₹0 in equity',rate:'₹10,250',rally:'59%',price:'₹6,300',job:'Two deposits paused'})){demo(id);state(4);has(expect);if(id==='job'||id==='price'){tap('recovery');state(6);tap('keep')}}
+  demo('laptop');state(7);has('₹79,000');has('₹80,500');has('₹82,000');has('₹10,000');tap('decline');state(4);has('₹20,000','table');
+  click('editProposal','k-kabir_hold');has('Nothing to approve');check(!ui('approve'),'no hold approval');click('holdKabir','editProposal','k-control_deeper_fall');has('₹15,000 to savings');
+  click('editProposal','k-kabir_change','approve');state(4);has('₹57,000','table');has('₹10,000','table');tap('exitLaptop');state(4);
+  demo('base');click('examples','advance');state(4);has('still out of reach');reset();state(1);
+  // Unassisted default path and corrected receipts, distinct from a month-12 rehearsal.
+  next();tap('save');tap('actual');fill('actualAmount',3100);tap('record');has('Enter an amount','dialog');click('actual-0','record');state(6);has('₹0 this month');tap('keep');state(4);has('Month 2 plan');tap('actual');check(query('#actualAmount').value==='','no past month carried forward');click('actual-3000','record');state(4);has('Month 3 plan');has('₹43,000','aside');
+  tap('bad');state(5);has('Month 3');tap('remind');tap('clearCheck');state(4);has('Month 3 plan');
+  tap('edit');fill('months',36);tap('next2');state(7);tap('decline');state(4);has('Month 2 of 24');tap('rides');tap('startRides');click('noRide','noRide','noRide');has('stop here');has('falls short');tap('skipRides');has('₹43,000','aside');
+  reset();next();tap('save');click('examples','demo-laptop','decline','exitLaptop');state(4);has('₹40,000','aside');has('₹15,779 short');
+  reset();state(1);
+  check(seen.size===8,'screen count');return n+' checks, '+seen.size+' screens · '+([...new Set(errors)].join(', ')||'no overflow / tap issues')+' · action end below viewport '+([...stats].join(', ')||'none');
+ }
+ function toggleDetails(){query('main summary').click()}
+ return {run,fromStart};
+}
+async function batch(){
+ report.textContent='';
+ for(const [w,h,url] of [[390,844,'index.html'],[320,740,'index.html'],[430,932,'index.html'],[1440,940,'index.html'],[390,844,'v2-test.html'],[1440,900,'v2-test.html']]){
+  views.innerHTML='';const d=await loadPage(w,h,url);
+  try{log(w+' '+url+' / '+suite(d).run())}catch(e){log(w+' failed '+e.message+' / '+d.querySelector('main').innerText.slice(0,440)+' '+e.stack.split('\n')[1]);break}
+ }
+}
+el('start').onclick=batch;
+el('read').onclick=()=>{report.textContent='';views.innerHTML='';loadPage(500,400,'reader-test.html')};
+el('small').onclick=()=>{size=[320,740];log('320')};el('medium').onclick=()=>{size=[390,844];log('390')};el('desk').onclick=()=>{size=[1360,870];log('1360')};
+el('compact').onclick=()=>views.classList.toggle('compact');
+for(const cases of [[1,2,3],[4,5,'after'],['record','short',6],[7,'kabir','hold'],[8,5,7],[1],[4],['kabir']]){
+ const b=document.createElement('button');b.innerText=cases.join(' / ');b.onclick=async()=>{report.textContent='';views.innerHTML='';for(const key of cases){const d=await loadPage(...size,'index.html');suite(d).fromStart(key)}};sets.appendChild(b)
+}
+</script>
