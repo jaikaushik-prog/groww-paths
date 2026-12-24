@@ -6,9 +6,9 @@ Groww Paths helps first-time earners in India decide what to save today, where t
 
 *PMx 2027 · Round 1 · UDGAM, IIT Guwahati*
 
-**[Download the working demo](https://github.com/jaikaushik-prog/groww-paths/raw/refs/heads/main/index.html)** · [Walk through all eight screens](docs/Walkthrough.md) · [Check the maths](docs/Decisions.md) · [Run the tests](docs/Verification.md)
+**[Download the demo ZIP](https://github.com/jaikaushik-prog/groww-paths/archive/refs/heads/main.zip)** · [Walk through all eight screens](docs/Walkthrough.md) · [Check the maths](docs/Decisions.md) · [Run the tests](docs/Verification.md)
 
-Open the downloaded [index.html](index.html) in Chrome or Edge. If GitHub shows code, choose **Download raw file**. No installation, account or API key is needed.
+Extract the ZIP, open **groww-paths-main** and double-click **index.html**. Use Chrome or Edge. The demo runs offline without signing in, installing software or entering an API key.
 
 ![Aarav’s bike, month 12. With ₹3,700 left before a ₹3,000 family payment, he can deposit ₹700. If the balance already reflects the payment, his ₹3,000 monthly limit fits. A pending ₹2,300 refund is excluded in both cases.](docs/one-bad-month.png)
 
