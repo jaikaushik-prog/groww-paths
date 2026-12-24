@@ -1,0 +1,15 @@
+* -text
+*.md text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+/index.html -text linguist-generated=true
+prototype/dist/assets/* -text linguist-vendored=true
+prototype/dist/icons.js linguist-vendored=true
+prototype/dist/scenarios.js linguist-generated=true
+prototype/engine/scenarios.json linguist-generated=true
+*.wasm binary
+*.traineddata binary
+*.woff binary
+*.png binary
