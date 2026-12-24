@@ -2,7 +2,7 @@
 
 # Take Aarav from the bike listing to a decision
 
-Open the downloaded [prototype](../index.html) in your browser. Use fictional values. **Reset demo**, beside the Demo menu, returns you to the first screen. Reloading also clears the session.
+[Open the live demo](https://jaikaushik-prog.github.io/groww-paths/) or open **index.html** from the extracted [offline ZIP](https://github.com/jaikaushik-prog/groww-paths/archive/refs/heads/main.zip). Use fictional values. **Reset demo**, beside the Demo menu, returns you to the first screen. Reloading also clears the session.
 
 The eight screens are reusable. A normal first visit ends at **My bike**. You can return later to record a deposit, compare a change or check ownership costs.
 

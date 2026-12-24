@@ -6,21 +6,23 @@ Groww Paths helps first-time earners in India decide what to save today, where t
 
 *PMx 2027 · Round 1 · UDGAM, IIT Guwahati*
 
-**[Download the demo ZIP](https://github.com/jaikaushik-prog/groww-paths/archive/refs/heads/main.zip)** · [Walk through all eight screens](docs/Walkthrough.md) · [Check the maths](docs/Decisions.md) · [Run the tests](docs/Verification.md)
+**[Open the live demo ↗](https://jaikaushik-prog.github.io/groww-paths/)** · [All eight screens](docs/Walkthrough.md) · [Check the maths](docs/Decisions.md) · [Run the tests](docs/Verification.md)
 
-Extract the ZIP, open **groww-paths-main** and double-click **index.html**. Use Chrome or Edge. The demo runs offline without signing in, installing software or entering an API key.
+**Start here.** Open **Demo scenarios → One Bad Month** and switch **Before sending** to **After sending**. Aarav still has ₹3,700. Why does the amount he can put towards his bike change?
+
+No sign-in or installation. For offline use, [download the ZIP](https://github.com/jaikaushik-prog/groww-paths/archive/refs/heads/main.zip), extract it and open **groww-paths-main → index.html** in Chrome or Edge.
 
 ![Aarav’s bike, month 12. With ₹3,700 left before a ₹3,000 family payment, he can deposit ₹700. If the balance already reflects the payment, his ₹3,000 monthly limit fits. A pending ₹2,300 refund is excluded in both cases.](docs/one-bad-month.png)
 
 ## Try changing one fact
 
-Open **Demo scenarios** in the top right. On a phone, it’s **Demo**. Each example starts fresh. You can try these in any order.
+Each example starts fresh. Try these in any order from **Demo scenarios** in the top right, labelled **Demo** on a phone.
 
 | Open | Change one thing | Watch what happens |
 |---|---|---|
 | **One Bad Month** | Switch **Before sending** to **After sending**. | The amount that fits changes from **₹700 to ₹3,000**. No deposit is recorded. |
-| **Pay rises by 20%** | Choose **Check my new limit**, enter ₹4,500 and confirm. Compare months 14 and 15. | A single payday separates **₹927.10 left** from **₹610.40 short**. The raise alone changes nothing. |
-| **Allocation change · Kabir’s laptop** | Choose **Edit stress test**. Change one deposit from ₹0 to ₹1,500, keeping the 15% fall. | **Move ₹10,000** becomes **hold**. The smaller deposit now covers the missing ₹1,500. |
+| **Pay rises by 20%** | Choose **Check my new limit**, enter ₹4,500, confirm the reserve stays intact and select **Compare start dates**. | Month 14 leaves **₹927.10**. Starting in month 15 falls **₹610.40 short**. The raise alone changes nothing. |
+| **Allocation change · Kabir’s laptop** | Choose **Edit stress test → 15% fall · ₹1,500 saved**. Only the deposit changes, from ₹0 to ₹1,500. | **Move ₹10,000** becomes **Keep the current split**. That ₹1,500 covers the gap in the stress test. |
 
 Record ₹700 in month 12 and Aarav’s gap grows by **₹2,369**. The missing ₹2,300 would have earned another ₹69. [Try it step by step](docs/Walkthrough.md).
 

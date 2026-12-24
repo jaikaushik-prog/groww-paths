@@ -2,7 +2,9 @@
 
 # Can you reproduce the demo?
 
-For a product review, open the root [index.html](../index.html) after downloading it. For a code review, the files below show how each decision is made.
+For a product review, [open the live demo](https://jaikaushik-prog.github.io/groww-paths/) or [download the offline ZIP](https://github.com/jaikaushik-prog/groww-paths/archive/refs/heads/main.zip), extract it and open **index.html**. For a code review, the files below show how each decision is made.
+
+GitHub Pages serves a copy of the root **index.html** from the **gh-pages** branch. The **main** branch holds the source, tests and documentation. Updates to **main** leave the published demo unchanged until the tested HTML is copied to **gh-pages**.
 
 | Question | Start here |
 |---|---|
