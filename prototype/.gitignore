@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.DS_Store
+Groww-Paths-Aarav.html
+ReaderCheck.html
+
+dist/
+*.log

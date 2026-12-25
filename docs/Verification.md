@@ -1,75 +1,37 @@
-[Groww Paths](../README.md) / Verification
+[Groww Paths](../README.md) / [Allocation decisions](Decisions.md) / [Live simulation](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)
 
-# Can you reproduce the demo?
+# Verification · 25 December 2026
 
-For a product review, [open the live demo](https://jaikaushik-prog.github.io/groww-paths/) or [download the offline ZIP](https://github.com/jaikaushik-prog/groww-paths/archive/refs/heads/main.zip), extract it and open **index.html**. For a code review, the files below show how each decision is made.
+## Reproduce the checks
 
-GitHub Pages serves a copy of the root **index.html** from the **gh-pages** branch. The **main** branch holds the source, tests and documentation. Updates to **main** leave the published demo unchanged until the tested HTML is copied to **gh-pages**.
-
-| Question | Start here |
-|---|---|
-| Where does the balance come from? | [Monthly ledger, goal price, timing and ride checks](../prototype/dist/math.js) |
-| Which action actually changes the simulated plan? | [Eight views, confirmation, edit and decline](../prototype/dist/main.js) |
-| Why hold, move or top up? | [Allocation, dated bills, stress checks and consent](../prototype/engine/engine.py) |
-| Which numbers are predetermined? | [Scenario generation](../prototype/engine/run_export.py) and [14 exported cases](../prototype/engine/scenarios.json) |
-| What does the browser recalculate? | [Browser arithmetic checks](../prototype/scripts/test-client.cjs) and [independent worked examples](../prototype/screen_examples.py) |
-| What does AI do? | [Local image reading](../prototype/dist/ocr.js), [experimental note adapter](../prototype/ai_bridge.py) and [experimental listing adapter](../prototype/listing.py) |
-
-## One command after setup
-
-Use Python 3.11 or newer and Node.js 18 or newer. From the repository root, install the Python dependencies in a virtual environment. The browser app needs neither runtime.
+Use Node.js 22 or later and Python 3. Run from the [prototype](../prototype) directory.
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r prototype/requirements.txt
-python prototype/verify.py
+npm test
+npm start
 ```
 
-On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`, or call `.\.venv\Scripts\python.exe` directly in the last two commands.
-
-[The verifier](../prototype/verify.py) copies the source to a temporary directory, runs the checks, regenerates the scenario data and rebuilds the self-contained HTML. It compares the outputs byte for byte with the committed files. A mismatch or failed check exits unsuccessfully. No model credentials are needed.
-
-## What was checked
-
-| Layer | Result for v2 |
-|---|---|
-| Python engine | 56 tests passed, including loss limits, timing, coverage, consent and comparisons with the earlier solver. |
-| Input boundaries | 21 tests passed with fictional data and mock responses. |
-| Browser maths | 160 checks passed in Node, including an independent two-year formula. |
-| UI journeys | The same 422 assertions passed in six Chrome runs. The source build ran at 320, 390, 430 and 1,440 px wide. The standalone file ran at 390 and 1,440 px. |
-| Screenshot reader | A fictional [sample listing](../prototype/scripts/listing-example.png) returned ₹1,20,000 and 24 months with the embedded reader. |
-
-The browser tests are separate from the one-command check. They exercise the actual controls in same-origin frames and report layout warnings. They do not measure human comprehension, investment outcomes or model accuracy.
-
-<details>
-<summary><strong>Repeat the browser checks locally</strong></summary>
-
-From the repository root, prepare a disposable directory in a POSIX shell. The server listens on your computer only.
+In another terminal, from the same directory, run the browser tests.
 
 ```sh
-mkdir -p qa-site
-cp -R prototype/dist/. qa-site/
-cp index.html qa-site/v2-test.html
-cp prototype/scripts/journey-qa.html qa-site/qa.html
-python prototype/scripts/reader-check.py index.html qa-site/reader-test.html
-python -m http.server 8000 --bind 127.0.0.1 --directory qa-site
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 tests/browser.py
 ```
 
-Open [the local QA page](http://127.0.0.1:8000/qa.html). Run **Run UI journeys**, then **Test embedded reader**. Check the logs for overflows, tap targets and button visibility. Stop the server with Ctrl+C.
+The tests use http://127.0.0.1:4091/ by default. Set CHROME to select a specific Chromium executable. Use `node scripts/scenarios.mjs --export` to rebuild the [scenario data](../prototype/engine/scenarios.json) in rupees.
 
-</details>
+| Layer | What passed |
+| --- | --- |
+| [Engine and server](../prototype/tests/policy.test.mjs) | 10 groups including 155 combinations of horizons and shares, rejected approvals, loss limits, payment timing and independent shocks |
+| [Independent Python check](../prototype/tests/independent.py) | Decimal growth factors applied separately to each deposit. Rechecked the seven Aarav cases, 12 salary start dates, debt losses, the reduced deposit and minimum monthly amounts |
+| [Browser](../prototype/tests/browser.py) | All eight screens and ten menu scenarios at 320, 390 and 1,366 px. Included edit, decline, approval, a saved-plan reload, the repayment status, a missed deposit, a final bill and collection. Checked the local listing reader at 390 px |
+| Public site | Opened the app, reviewed and approved the ₹1,031 edited split, then ran the bike setup, the two payment timings, ₹700 recovery and the optional ride screen |
 
-## Data and AI boundaries
+## Interpreting the results
 
-The interactive app uses local JavaScript, a Tesseract image reader and a limited text parser. Voice input uses preset transcripts. In the live demo, an ambiguous amount should be checked manually. A user can always edit or decline.
+Month-end deposits begin earning in the following month. Interest on opening balances is credited at each 12-month anniversary. The purchase price grows at an assumed annual 5% from the dated quote. The standard bike illustration uses 3% savings and 7% debt before fees and tax. No forecast is made for equity. Different assumptions apply to the fixed-bill and zero-growth equity controls.
 
-The Python engine generates the reference cases in advance. The browser recalculates edited savings timelines and uses the exported cases to demonstrate portfolio decisions. It does not run a live portfolio optimiser. The Python model adapters are separate experiments. They require an explicitly supplied client and can only produce draft inputs. The proposed test is to compare user correction time and amount errors against a simple form.
+The automated checks establish reproducibility on these inputs. They do not measure real user outcomes, expected returns, regulated suitability or AI quality. The exchange-rate, early-lock and over-limit controls are calculation examples only. No exchange-rate feed or additional product journey is exposed. No live LLM was benchmarked in this release.
 
-The engine represents asset amounts in **savings, debt, equity** order. Inputs use whole rupees and basis points. Monetary fields in the scenario export are paise. The browser divides by 100 before display. See [the calculations](Decisions.md) for timing assumptions.
-
-## Credits
-
-- Original bike illustration and interface for this PMx exercise. The diagram in the README reuses the [bike artwork](../prototype/dist/assets/bike.svg).
-- [DM Sans licence](../prototype/dist/assets/font-license.txt) · [Lucide and icon licences](../prototype/dist/assets/icons-license.txt) · [OCR licence](../prototype/dist/assets/ocr-license.txt).
-- The organisers’ brief is referenced by page in the [decision notes](Decisions.md). The project is an independent simulation for a competition.
+[Historical offline build and Python experiments](https://github.com/jaikaushik-prog/groww-paths/tree/3dfbeddbe9278d28ae7d9533aa33cd505a73b8a8) remain available for audit. The new prototype requires its server. Use the public app link or run the server locally.

@@ -1,71 +1,37 @@
-[Groww Paths](../README.md) / Decision notes
+[Groww Paths](../README.md) / [Walkthrough](Walkthrough.md) / [Testing](Verification.md)
 
-# What changes the plan?
+# What makes the next deposit change course?
 
-Aarav chooses a date and a monthly limit. The simulator checks what he can pay on that date and what would make the plan fail. All figures below are illustrations in Indian rupees.
+All rupee figures describe fictional users. These are prototype design choices. The competition brief specifies the baseline on pp. 12–13 and calls for the allocation reasoning on p. 9. The loss tests, caps and preference checks below are modelling assumptions.
 
-## Aarav’s starting point
+### 1. Establish what the person could lose and what they would accept
 
-The PMx 2027 Round 1 brief, pp. 12–13, supplies the bike case, time horizon, starting savings, contribution, annual rate assumptions and shocks. Aarav is 23, lives in Indore and earns ₹35,000 a month. The fixed purchase date is 24 months away. A separate emergency reserve is excluded.
+First calculate a savings-only result with one reduced future deposit. Test each possible payday and take the lowest outcome. Capacity equals any surplus above the bill in that case plus confirmed, uncommitted backup. Emergency money, borrowed money and balances already in the goal are excluded from backup. Ask separately for the maximum acceptable fall from the projection. Apply the lower limit. Zero or an unknown answer blocks new risk. Backup never enters the projected balance.
 
-The example treats the initial ₹40,000 as available savings. We use month-end deposits. Interest accrues on each month’s opening balance and posts at the end of every 12th month. Only credited amounts are available. We ignore fees, taxes and exit loads as specified in the exercise.
+### 2. Show a feasible alternative when it changes a decision
 
-| Check | Working | Result |
-|---|---|---:|
-| Future bill | ₹1,20,000 × 1.05² | ₹1,32,300.00 |
-| Principal paid in | ₹40,000 + 24 × ₹3,000 | ₹1,12,000.00 |
-| Savings after year 1 | ₹40,000 + ₹36,000 + ₹1,695 interest | ₹77,695.00 |
-| Savings after year 2 | ₹77,695 + ₹36,000 + ₹2,825.85 interest | ₹1,16,520.85 |
-| Savings gap | ₹1,32,300 − ₹1,16,520.85 | **₹15,779.15** |
-| Hypothetical all-debt gap | ₹1,32,300 − ₹1,22,706.85 | **₹9,593.15** |
+Compare money held and future deposits separately. Keep savings if they cover the bill under the tested conditions. With an uncovered bill and explicit risk limits, a debt comparison has to outperform savings after the 3.5% fall, respect the loss budget and preserve at least the tested savings benchmark up to the bill. A separate 10% debt fall checks a more severe outcome against available backup. These stresses are illustrative and have no assigned probability. A remaining shortfall is shown explicitly.
 
-A 7% illustration adds ₹6,186 to the projected amount compared with savings. It still leaves the goal short. Debt funds can fall in value. Equity has no fixed return in this exercise.
+Whole-rupee search can find the smallest amount that covers a stressed bill using the earliest eligible deposits. Shares are comparison shortcuts. Choice and approval are separate. A savings shortfall alone never authorises debt or an equity purchase.
 
-**Why hold?** The default assumes no permission to introduce market risk. The amount Aarav could absorb and the amount he would accept are both unknown. The Python engine can evaluate a requested debt comparison once those answers are available. That separate control is outside the bike UI. The all-debt illustration is not an allocation approval.
+### 3. Distinguish a new plan from an inherited one
 
-[Browser ledger](../prototype/dist/math.js) · [Python policy](../prototype/engine/engine.py) · [Scenario inputs](../prototype/engine/cases.py)
+The ₹1,07,000 example uses a fixed bill at month 24. A new saver with ₹40,000 can cover it at ₹2,732 a month in savings even after one missed payment. The example in **The fourth deposit** instead starts with ₹40,000 already invested in debt plus three ₹3,000 deposits. This saver previously accepted a ₹2,000 fall.
 
-## What each event does
+| Decision about month 4 | Held in debt today | Month 4 to debt | Projected debt loss at 3.5% |
+| --- | ---: | ---: | ---: |
+| Continue | ₹49,000 | ₹3,000 | ₹2,077.16 |
+| Redirect the full deposit | ₹49,000 | ₹0 | ₹1,959.57 |
+| Largest split inside the limit | ₹49,000 | ₹1,031 | ₹1,999.98 |
 
-Open each event separately in **Demo scenarios**. These cases return to the original assumptions before applying one shock.
+Both comparisons assume all later deposits go into savings. The stress applies to **projected debt value at the payment date**. The simpler switch gives up ₹208 in illustrative growth. Nothing already held is sold. The approval screen allows edits and decline.
 
-| Event | Effect | User decision |
-|---|---|---|
-| Equity falls 15% in month 18 | No direct loss. Aarav holds ₹95,695 in savings and ₹0 in equity. | Hold. No transfer to approve. |
-| Equity rises 25% by month 12 | ₹77,695 is about 59% of the bill. Zero equity means no direct gain. | Hold. This mix does not produce the brief’s near-target outcome. A separate control tests reaching the target early. |
-| Bike price rises 10% in year 1 | The new quote is ₹1,32,000. One further year at 5% makes the bill ₹1,38,600. The gap grows to ₹22,079.15. | Review the increase. Keep the limit or use confirmed extra funds. |
-| Policy rate falls 0.5 percentage points in month 6 | We model debt at 6.5% from month 7 and savings still at 3%. The hypothetical debt gap rises to ₹10,249.82. | Hold. The assumed savings rate is unchanged. |
-| Salary rises 20% in month 12 | Salary rises to ₹42,000. The ₹3,000 contribution stays in place until a new limit is confirmed. | Compare feasible start dates before approving. |
-| Job loss interrupts two deposits | Months 12 and 13 contribute ₹0. The month 14 restart at ₹3,000 leaves ₹21,951.65 short. | Keep essential cash available. No automatic catch-up or increased risk. |
+### 4. Use the same numbers for previews and approvals
 
-The [14 scenario records](../prototype/engine/scenarios.json) include additional controls outside the interactive demo. For example, a change in the exchange rate raises the implied course bill to ₹52,000. The confirmed all-in invoice of ₹51,100 replaces that estimate once. The laptop and course controls are fictional extensions.
+Client previews, scenario exports and the server run [one policy](../prototype/engine/policy.js). The server recalculates a proposed change after every edit and checks that the final approval matches it. The service holds no trading permissions or user accounts.
 
-## One bad month and one last payday
+- **Time.** Compare each ₹1 deposit in debt after stress with savings at the same date. At 7% versus 3%, month 12 is the last eligible deposit for the 24-month example. A cut to 6.5% from month 7 moves the cutoff to month 11. No new equity return is assumed.
+- **Equity.** Kabir has ₹47,000 cash and ₹20,000 equity against a protected ₹80,500 bill including a ₹500 cushion. With a missed deposit and a 15% fall, move ₹10,000 in the simulation. With ₹1,500 on that payday, hold. At 20% and 30% with a missed deposit, move ₹12,500 and ₹15,000 respectively. Protect future payments first and sell only the excess in a reviewed illustration.
+- **Income and quotes.** A pay rise requires a separately confirmed limit. The old and revised prices never compound on top of each other. A reimbursement marked included, unclear or cancelled cannot count again. A pending refund affects only a conditional later estimate. Record one actual deposit.
 
-The transfer and reimbursement are added scenarios. For a balance taken **before** the transfer, deduct the entire family bill first. For an **after** balance, it has already been deducted. Cap a deposit at the monthly limit and never count a pending refund as cash.
-
-| Month 12 deposit | Extra gap from this month | Gap at month 24 |
-|---|---:|---:|
-| ₹0 | ₹3,090.00 | ₹18,869.15 |
-| ₹700 | ₹2,369.00 | ₹18,148.15 |
-| ₹3,000 | ₹0.00 | ₹15,779.15 |
-
-The ₹2,300 missed in month 12 would have earned ₹69 over year two. A different test starts with ₹2,000 before the ₹3,000 family payment. The ₹1,000 shortage must be covered first. Even after the ₹2,300 refund clears, at most ₹1,300 remains, assuming nothing else changes.
-
-In the separate raise example, Aarav confirms a ₹4,500 monthly limit after twelve full deposits. Earlier months remain unchanged. Starting the higher amount in month 13 leaves ₹2,468.35. Month 14 leaves ₹927.10. Month 15 misses by ₹610.40. Missing month 14’s first higher payment costs ₹4,612.50 including interest and leaves a ₹3,685.40 gap.
-
-## Why Kabir moves exactly ₹10,000
-
-Kabir needs an ₹80,000 laptop and a ₹500 cushion in six months. He holds ₹47,000 in savings and ₹20,000 in equity. He can absorb ₹3,000 of loss and separately accepts up to ₹3,000. The stress case assumes a 15% equity fall, five full deposits, one missed deposit and no other growth.
-
-| Before the hypothetical fall | Savings | Equity | What remains after the fall and five deposits |
-|---|---:|---:|---:|
-| Decline | ₹47,000 | ₹20,000 | ₹47,000 + ₹17,000 + ₹15,000 = **₹79,000** |
-| Move ₹10,000 | ₹57,000 | ₹10,000 | ₹57,000 + ₹8,500 + ₹15,000 = **₹80,500** |
-| Move everything | ₹67,000 | ₹0 | ₹67,000 + ₹15,000 = **₹82,000** |
-
-The shortfall against the laptop **and cushion** is ₹1,500. Moving ₹10,000 before a 15% fall avoids ₹1,500 of loss. The policy retains the most existing equity that still covers ₹80,500 under this stress and fits both loss limits. Moving everything provides more protection but gives up all equity upside.
-
-If the difficult payday contributes ₹1,500, the unchanged holdings already cover ₹80,500. Holding becomes feasible. Neither stress outcome is a forecast or a worst-case guarantee.
-
-[Return to the walkthrough](Walkthrough.md) · [Reproduce every figure](Verification.md)
+See [the verification record](Verification.md) for scope and limitations.

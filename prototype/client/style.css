@@ -290,3 +290,36 @@ footer .plain{font-size:.875rem}
  .s7 .changeList{margin:8px 0;padding:7px 9px}
  .s7 .changeList .line strong{flex-shrink:0;max-width:69%}
 }
+
+/* Reuse the original Groww-like surfaces for decision inputs and comparisons. */
+.checking,.checking button{cursor:progress}
+.checking input,.checking textarea{pointer-events:none}
+.caseArt{padding:28px 24px;background:linear-gradient(135deg,#e7f9f1,#f3f6fe);display:flex;flex-direction:column;gap:10px}
+.caseArt svg{color:var(--green);margin-bottom:30px}
+.caseArt h2{margin:0;font-size:26px}
+.caseArt span{font-size:14px}
+.question{font-size:14px;font-weight:650;margin:17px 0 7px}
+.form h3 small{font-weight:500;color:#676c80;font-size:12px}
+#tightChoices,#flexChoices,.refunds,.shares{margin:8px 0 14px}
+#tightChoices .option,.shares .option{padding:8px 11px}
+.secondary{font-size:15px;color:var(--green);background:#edf9f5;border-radius:10px;padding:13px 16px;margin:8px 0}
+.s3 .content>.plain{display:flex;margin-top:3px}
+.s3 .content>h3,.s6 .content>h3,.s7 .content>h3{margin-top:16px}
+.s3 .content .reason,.s7 .content .reason{margin:12px 0}
+.s3 table,.s7 table,dialog table{width:100%}
+.line strong{flex-shrink:0;max-width:65%;overflow-wrap:anywhere}
+.s7 table td,.s3 table td,dialog table td{white-space:nowrap}
+td,th{font-variant-numeric:tabular-nums}
+dialog .line{font-size:14px}
+dialog .line strong{font-size:14px;text-align:right}
+@media(max-width:450px){
+ #tightChoices .option{padding:8px;font-size:12px}
+ dialog .line{font-size:13px}
+ .s7 table td,.s3 table td,dialog table td,.s7 table th,.s3 table th,dialog table th{font-size:13px;padding:9px 4px}
+ .s7 .line strong,.s6 .line strong{max-width:54%}
+}
+@media(max-width:355px){
+ .s7 table td,.s3 table td,dialog table td,.s7 table th,.s3 table th,dialog table th{font-size:12px;padding:9px 2px}
+ .s7 .line,.s7 .line strong,.s6 .line,.s6 .line strong{font-size:13px}
+}
+
