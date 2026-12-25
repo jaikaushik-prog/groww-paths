@@ -1,20 +1,24 @@
-[Groww Paths](../README.md) / [Run the demo](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)
+[Groww Paths](../README.md) / [Open the app](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/) / [Competition cases](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1)
 
-# Eight screens, one saved plan
+# One plan across eight screens
 
-| Screen | What to try | What the user controls |
+The dashboard is the place to return to between decisions. You can reach payment without opening a scenario or changing to another person.
+
+| Screen | Action | What carries forward |
 | --- | --- | --- |
-| 1 · Goal | Keep the example, type an on-road bike price, use a sample transcript or upload the [sample listing](../prototype/scripts/listing-example.png). | An unclear amount or instalment needs confirmation. Manual input is available. |
-| 2 · Confirm | Confirm the full price and the separate emergency reserve. Try a reduced payday. | Backup outside the goal and the loss you accept are separate. Unknowns keep new deposits in savings. |
-| 3 · Allocation | Compare the estimated price with the projected balance. Open **Compare risk and returns**. | You can edit facts, keep savings or review an eligible split. No new equity return is assumed. |
-| 4 · My bike | Record what arrived or open a rehearsal. Use **Demo** for a separate shock or to jump to payment after saving a plan. | One actual monthly total. The final bill, outside payment and collection are separate confirmations. |
-| 5 · One Bad Month | Compare before and after sending money home. Edit the note and try a reimbursement already in the balance. | Confirm the timing and the status. A rehearsal never counts as a deposit. |
-| 6 · Recovery | After a ₹700 deposit, compare restoring the old gap with covering the price. Try a cleared one-off amount. | Keep the cap or review a change. A pay rise needs a fresh amount after bills. |
-| 7 · Approval | Try **The fourth deposit** and **Kabir’s laptop** from Demo. | Compare before and after, edit and review again, approve or decline. No funds move. |
-| 8 · Try Your Future | On the bike home screen, compare rides after purchase. | Change costs, undo an answer or stop once the remaining rides cannot change the conclusion. The saved goal stays intact. |
+| 1 · Goal | Describe the goal or use the manual route. A screenshot or sample transcript is optional. | The local draft. You can correct it before saving. |
+| 2 · Budget | Check the name, price, deadline, balance, recurring limit and emergency savings. Open **Check my risk limits** for the optional loss questions. | Confirmed inputs. Capacity and willingness remain separate. |
+| 3 · Plan | Check the future cost, projected balance and where the money would go. Compare alternatives, edit or save. | Your chosen plan. A gap by itself never increases risk. |
+| 4 · Goal home | Record deposits, open a payday check or preview the deadline. | Recorded amounts stay distinct from future deposits. The preview is reversible. |
+| 5 · One Bad Month | Enter the available balance. Add a payment or reimbursement only if applicable. Confirm the timing. | A checked amount. Record the actual deposit separately. |
+| 6 · Recovery | Compare restoring the old forecast with funding the goal. Check a cleared one-off contribution or a new monthly limit. | A proposed change with its date and trade-off. |
+| 7 · Review | Accept, edit or decline. | Only an approved change replaces an instruction. No money moves. |
+| 8 · Try Your Future | Check new monthly costs against the deposit that ends and the amount you want to protect. | Return to your plan or continue directly to payment preview. |
 
-## Reproduce a voluntary allocation
+## How the journey ends
 
-Use the starting bike and date. Set the saved amount to ₹54,000. Choose a full tight payday, ₹3,000 separate backup and a ₹3,000 acceptable fall. Compare the **Smallest fit**. With these fictional inputs, ₹21,093 of the starting balance in debt and future deposits in savings cover the estimate by just a few paise under the 3.5% test. A larger fall leaves a shortfall. Declining keeps the comparison separate from the plan.
+Check the final bill and availability of funds. If the amount is short, payment stays blocked. If the payment status is unclear, recheck it. Confirm an external payment and receipt separately. A preview can be dismissed at any point. A plan with recorded deposits resumes in the same tab after reload.
 
-Close the tab or use **Reset** to start over. A reload restores a saved custom plan in the same tab. Demonstration scenarios are temporary.
+### Separate testing workspace
+
+The competition link opens the case menu. It includes the official scenario and independent controls. The vehicle-specific ride test is confined to the transport case. The general planner uses the costs entered for the goal.

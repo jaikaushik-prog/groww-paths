@@ -25,8 +25,8 @@ The tests use http://127.0.0.1:4091/ by default. Set CHROME to select a specific
 | --- | --- |
 | [Engine and server](../prototype/tests/policy.test.mjs) | 10 groups including 155 combinations of horizons and shares, rejected approvals, loss limits, payment timing and independent shocks |
 | [Independent Python check](../prototype/tests/independent.py) | Decimal growth factors applied separately to each deposit. Rechecked the seven Aarav cases, 12 salary start dates, debt losses, the reduced deposit and minimum monthly amounts |
-| [Browser](../prototype/tests/browser.py) | All eight screens and ten menu scenarios at 320, 390 and 1,366 px. Included edit, decline, approval, a saved-plan reload, the repayment status, a missed deposit, a final bill and collection. Checked the local listing reader at 390 px |
-| Public site | Opened the app, reviewed and approved the ₹1,031 edited split, then ran the bike setup, the two payment timings, ₹700 recovery and the optional ride screen |
+| [Browser](../prototype/tests/browser.py) | All eight screens and ten review scenarios at 320, 390 and 1,366 px. Tested a user-entered laptop with recovery, a course with six actual deposits and a camera with a short final bill. Tested manual entry, a sample transcript, approval, decline, restoration after reload and isolated review mode. Checked on-device listing extraction at 390 px. |
+| State checks | The same goal carries through the user journey. The preview does not add future deposits to the ledger. The browser tests check that the three goal names stay out of the financial API requests. |
 
 ## Interpreting the results
 

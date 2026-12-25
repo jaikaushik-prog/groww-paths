@@ -1,35 +1,38 @@
 # Groww Paths
 
-**[Open the working prototype ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)** · [The eight screens](docs/Walkthrough.md) · [Check the numbers](docs/Verification.md) · [Allocation rules](prototype/engine/policy.js)
+**[Open the planner ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)** · [Walk through all eight screens](docs/Walkthrough.md) · [Reproduce the numbers](docs/Verification.md)
 
-*PMx 2027 · Round 1 · UDGAM, IIT Guwahati · Independent student concept*
+*PMx 2027 · Round 1 · UDGAM, IIT Guwahati · Independent student project*
 
-### The same ₹3,700 can leave ₹700 or ₹3,000 for a bike.
+### Start with a goal. Follow it all the way to payment.
 
-Aarav sends ₹3,000 home each month. Is the ₹3,700 he sees in his account from **before** the transfer or **after** it? A single answer changes what he can put away today. His employer also owes him money. Counting it twice would make the plan look healthier than it is.
+Open the planner and describe a goal due in 6–36 months. You can type a sentence, read a cropped listing on your device or enter the details yourself. Confirm the full price, the amount you already have and what you can spare after bills. The same goal carries through every decision.
 
-[Open the simulation](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/). Use the **Demo** menu at the top right for any of the decisions below. All the amounts are fictional. You can edit, decline or apply a change in the simulation. No account, upload or payment is required.
+| Where you are | What you can check |
+| --- | --- |
+| **Before you commit** | Does your monthly budget cover the estimated future cost? Where would your savings and next deposit go? |
+| **On a tight payday** | How much can you put aside after an outstanding payment? Has a reimbursement already been counted? |
+| **After a smaller deposit** | What would restore the original projection? How much would actually fund the goal? Compare start dates within a budget you confirm. |
+| **Before a change** | Compare keeping the current plan with accepting a revision. Edit, decline or approve it in the simulation. |
+| **At the finish** | Check recurring costs, then preview payment day. The preview leaves your real progress in the simulation unchanged. You can also record each month and check the final bill at the deadline. |
 
-| Try this | Change one thing | Watch the decision |
-| --- | --- | --- |
-| **One Bad Month** | Switch from *Before sending* to *After sending*. | ₹700 becomes ₹3,000. A pending refund adds nothing today. |
-| **One Bad Month** | Return to *Before*. Save the check and record ₹700. | The gap grows by ₹2,369. Catching up takes ₹3,195 a month. Buying on time takes ₹4,492. |
-| **The fourth deposit** | Review the next ₹3,000 against a ₹2,000 loss limit. | Keep ₹49,000 in place. Redirect the deposit. Try ₹1,031 in debt, then try ₹1,032. |
-| **Kabir’s laptop** | Edit the stress test from a missed deposit to a ₹1,500 payday. | A proposed ₹10,000 move becomes a hold. |
-| **Pay rises by 20%** | Confirm ₹4,500 after bills and compare months 14 and 15. | A projected ₹927.10 surplus becomes a ₹610.40 shortfall. The start date matters. |
+### For PMx reviewers
 
-### Why the bike still falls short
+**[Open the separate case library ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1)**
 
-Aarav starts with ₹40,000 and can set aside ₹3,000 monthly for 24 months. At 5% annual inflation the estimated bill is ₹1,32,300. At 3% his savings reach ₹1,16,520.85. Even an illustration with everything in debt at 7% falls ₹9,593.15 short. His salary, risk appetite and deadline cannot silently change to make the answer fit.
+The official problem and illustrative controls use their own session. Try these decisions from the Cases menu.
 
-The **₹1,07,000** example is a different saver with an existing debt plan. A new saver with those cash flows could use savings alone. Kabir is a third case, with equity already held. Each scenario is isolated. **Demo → Return to my original demo** brings back the user’s plan.
+- **One Bad Month** — Switch between before and after a family payment. The same balance can support ₹700 or ₹3,000.
+- **The fourth deposit** — Review why the next deposit changes while ₹49,000 already invested stays in place. Compare ₹1,031 and ₹1,032 against the ₹2,000 stress limit.
+- **Kabir’s laptop** — Edit a missed deposit to a ₹1,500 contribution. The proposed ₹10,000 move becomes a hold.
+- **Pay rises by 20%** — Confirm a monthly ₹4,500 limit. Compare the last start date that works with the following month.
 
-### What actually runs
+[Allocation decisions](docs/Decisions.md) · [Single calculation policy](prototype/engine/policy.js) · [Scenario results](prototype/engine/scenarios.json)
 
-A server calculates plans, compares cash flows and checks an approval against the reviewed result. Client previews use the same [policy](prototype/engine/policy.js). Screenshots are read in the browser. Notes use limited patterns and voice uses sample transcripts. There is no live LLM, bank connection, trade or market feed. Use fictional data only.
+### What runs
 
-**Run locally** with Node.js 22+ and Python 3. From this repository run `cd prototype`, then `npm start`. Open [localhost](http://127.0.0.1:4091/). For tests and the financial assumptions see [Verification](docs/Verification.md).
+The server calculates plans and rechecks changes at approval. Local previews share the same policy. The goal name stays in the current tab. Images and short notes are processed locally, with editable drafts and a sample voice transcript. No live language model, account connection, trading or transfer. Use fictional numbers only. The estimates exclude taxes and fees. This is an educational concept independent of Groww.
 
-This is an educational simulation created for a competition. It is independent of Groww. Estimates are illustrative, before charges and taxes. Actual outcomes can differ.
+Run locally with Node.js 22+ and Python 3. From the repository root run `cd prototype`, then `npm start`. Open [localhost](http://127.0.0.1:4091/) for the main product or [review mode](http://127.0.0.1:4091/?review=1) for the competition scenarios.
 
-[Earlier static prototype and research code](https://github.com/jaikaushik-prog/groww-paths/tree/3dfbeddbe9278d28ae7d9533aa33cd505a73b8a8) · [Current decision record](docs/Decisions.md)
+[Previous release](https://github.com/jaikaushik-prog/groww-paths/tree/43fb76e4b3e1531db87b05370e34b96ea13a0f79)

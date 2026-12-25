@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const ic=(n,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[n]||shapes.CircleCheck}</svg>`;
-const bikeURL='assets/bike.svg';
+
 const logo=`<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><clipPath id="brand-crop"><circle cx="18" cy="18" r="18"/></clipPath><g clip-path="url(#brand-crop)"><path fill="#5367ff" d="M0 0h36v36H0z"/><path fill="#00b386" d="M-1 18l10-8 9 9L35 6v31H-1z"/><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" d="M-1 18l10-8 9 9L35 6"/></g></svg>Groww<span>Paths</span></div>`;
 const btn=(a,label,cl='primary',ico='',off=false)=>`<button type="button" data-a="${a}" class="${cl}" ${off?'disabled':''}>${label}${ico?ic(ico,18):''}</button>`;
 const tiny=(a,i,t)=>`<button type="button" data-a="${a}" class="tiny" title="${t}" aria-label="${t}">${ic(i)}</button>`;
@@ -18,7 +18,7 @@ const value=id=>$(id).value.trim();
 const moneyGap=(gap,full=true)=>Math.abs(gap)<.005?'Just enough':inr(Math.abs(gap),full)+(gap>0?' short':' left');
 const status=(gap)=>`<span class="${gap>.004?'red':'green'}">${moneyGap(gap)}</span>`;
 const actions=(first,second='')=>`<div class="actions">${first}${second}</div>`;
-const note=(id,t)=>`<textarea spellcheck="false" id="${id}" rows="2" maxlength="500" aria-label="${id==='note'?'Describe your bike goal':'Describe this month'}">${esc(t)}</textarea>`;
+const note=(id,t)=>`<textarea spellcheck="false" id="${id}" rows="2" maxlength="500" aria-label="${id==='note'?'Describe your goal':'Describe this month'}">${esc(t)}</textarea>`;
 let timer,seq=0;
 function notify(t){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=t;timer=setTimeout(()=>$('toast').hidden=true,3400)}
 function warn(t,id){const el=document.querySelector('dialog[open] .error')||$('error');el.textContent=t;el.hidden=false;if(id&&$(id))$(id).focus();el.scrollIntoView({block:'nearest'});return false}
@@ -31,70 +31,101 @@ function sheet(title,html){
 }
 dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
 dialog.addEventListener('click',e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
-const newState=()=>({screen:1,text:'I want to buy this bike for ₹1,20,000 in 2 years.',source:'From your note',saved:null,draft:basePlan(),fees:'',reserve:false,edit:false,look:false,notice:null,version:1,proposal:null,review:null,kabir:null,bad:null,check:null,recovery:null,rides:null,payment:null});
+const blankPlan=()=>({...basePlan(),caseId:null,held:null,monthly:null,price:null,months:null});
+const newState=()=>({screen:1,goal:'',text:'',source:'From your note',saved:null,draft:blankPlan(),fees:'',reserve:false,edit:false,look:false,notice:null,version:1,proposal:null,kabir:null,bad:null,check:null,recovery:null,rides:null,payment:null,preview:false,ownership:null});
 let st=newState();
+const goal=()=>esc(st.goal||'Your goal');
+
+const isService=()=>/\b(course|fee|fees|tuition|degree|wedding|travel|trip|vacation|holiday|rent|tour|event|education|admission|training|classes|school|deposit|exam|mba|college|studies|fund|savings|move|moving|relocation)\b/i.test(st.goal);
 function reset(){st=newState();go(1)}
-// Eight templates. Dialogs collect corrections without creating navigation steps.
 function go(n,stay=false){
-  close();seq++;$('toast').hidden=true;st.screen=n;
-  const data=[null,capture,confirmPlan,verdict,home,oneBad,recover,review,future][n]();
-  let person=st.kabir?'Kabir':st.debt?'Example':'Aarav';
-  $('app').innerHTML=`<header><div class="nav">${logo}<div class="navRight">${btn('examples',ic('CirclePlay',18)+'<span>Demo<span class="wide"> scenarios</span></span>','demo','ChevronDown')}${tiny('reset','RotateCcw','Reset demo')}<div class="avatar" title="${person}">${person[0]}</div></div></div></header>
-  <main class="s${n}"><div class="workspace"><aside>${data.left??goalSide(data.p||st.saved)}</aside>
-  <section class="task" aria-labelledby="title">
-    <div class="context">${data.back?tiny(data.back,'ArrowLeft','Back'):''}<span>${data.kicker}</span>${n<=3&&!st.look&&!st.edit?`<div class="steps" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<=n?'done':''}"></i>`).join('')}</div>`:''}</div>
-    <h1 id="title" tabindex="-1">${data.title}</h1>${data.intro?`<p class="lead">${data.intro}</p>`:''}
-    <div class="content">${data.body}</div><p id="error" class="error" role="alert" hidden></p>${data.actions||''}
-  </section></div></main>
-  <footer>${ic('ShieldCheck',16)} <span>PMx simulation · No money moves</span>${btn('about','How it works','plain')}</footer>`;
-  if(!stay){window.scrollTo(0,0);$('title').focus({preventScroll:true})}
-  $('live').textContent=data.title;remember();
-}
-function art(title='My first bike',right='',sub='Shared listing',small=false){
- return `<div class="art ${small?'compact':''}"><img src="${bikeURL}" alt="Green motorbike"><div class="caption"><div><small>${sub}</small><b>${title}</b></div>${right?`<div class="amount">${right}</div>`:''}</div></div>`;
+ close();seq++;$('toast').hidden=true;st.screen=n;
+ const data=[null,capture,confirmPlan,verdict,home,oneBad,recover,review,future][n]();
+ const showLabel=st.goal&&n!==1&&!st.kabir&&!st.debt;
+ const step=n<=3&&!st.edit&&!st.look&&!st.rechecking;
+ const hero=showLabel&&n!==2?`<div class="mobileGoal">${ic('Flag',15)}<span>${goal()}</span></div>`:'';
+ $('app').innerHTML=`<header><div class="nav">${logo}<div class="navRight">${reviewer?btn('examples',ic('CirclePlay',18)+'<span>Cases</span>','demo','ChevronDown'):btn('about',ic('CircleHelp',18)+'How it works','infoBtn')}${n!==1||st.saved||reviewer?tiny('reset','RotateCcw','Start over'):''}</div></div></header>
+ <main class="s${n}${st.preview?' preview':''}"><div class="workspace"><aside>${data.left??goalSide(data.p||st.saved)}</aside>
+ <section class="task" aria-labelledby="title">
+ ${hero}<div class="context">${data.back?tiny(data.back,'ArrowLeft','Back'):''}<span>${data.kicker}</span>${step?`<div class="steps" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<=n?'done':''}"></i>`).join('')}</div>`:''}</div>
+ <h1 id="title" tabindex="-1">${data.title}</h1>${data.intro?`<p class="lead">${data.intro}</p>`:''}
+ <div class="content">${data.body}</div><p id="error" class="error" role="alert" hidden></p>${data.actions||''}
+ </section></div></main>
+ <footer>${ic('ShieldCheck',16)}<span>PMx simulation · No money moves</span>${reviewer?btn('about','How it works','plain'):''}</footer>`;
+ if(!stay){window.scrollTo(0,0);$('title').focus({preventScroll:true})}
+ $('live').textContent=data.title;remember();
 }
 const progress=(held,target)=>`<div class="track" role="img" aria-label="${Math.round(100*held/target)}% of target held"><div style="width:${Math.min(100,100*held/target)}%"></div></div>`;
-function goalSide(p){
-  let f=snapshot(p),time=p.months-p.month;
-  return `<div class="goal">${art('My bike',time?time+' mo left':'Due now','Aarav’s goal',true)}<div class="balance"><span>Held today</span><h2>${inr(f.held)}</h2>${progress(f.held,f.target)}<div class="pair"><span>${Math.round(100*f.held/f.target)}% held</span><span>of ${inr(f.target)}</span></div></div></div>`;
+function journey(n){
+ const stages=[['Flag','Set your goal','What will it cost and when is it due?'],['Wallet','Check your budget','See what fits after bills.'],['ChartPie','Review your plan','Decide where your money goes.']];
+ return `<div class="journey"><div class="journeyTop"><span>Groww Paths</span><h2>${n===1?'From first deposit<br>to final payment':goal()}</h2></div>
+ <svg class="pathArt" viewBox="0 0 420 158" fill="none" aria-hidden="true">
+ <circle cx="306" cy="65" r="39" fill="#ffe6a1"/>
+ <path d="M0 91C71 80 72 41 129 60S208 110 267 63S351 14 420 50V158H0Z" fill="#d0f0e4"/>
+ <path d="M0 74Q50 54 132 102T313 90T420 56V158H0Z" fill="#9ddfc9"/>
+ <path d="M0 103C90 112 122 133 220 92S338 47 420 67V158H0Z" fill="#60c4a9"/>
+ <path d="M0 118Q70 95 136 124T292 116T420 92V158H0Z" fill="#219b80"/>
+ <path d="M0 153C80 145 86 135 123 137Q230 144 295 129T420 119V158H0Z" fill="#08785e"/>
+ <path d="M48 161C91 109 280 132 217 103C171 82 296 81 328 60" stroke="#effff8" stroke-width="14" stroke-linecap="round"/>
+ <path d="M48 161C91 109 280 132 217 103C171 82 296 81 328 60" stroke="#51b89d" stroke-width="2" stroke-dasharray="5 5"/>
+ <path d="M328 60V15" stroke="#192d45" stroke-width="3" stroke-linecap="round"/><path d="M329 16H371L360 26L371 36H329Z" fill="#5367eb"/>
+ <g fill="#fbfffe" stroke-width="3" stroke="#097b64"><circle cx="116" cy="132" r="7"/><circle cx="224" cy="107" r="7"/><circle cx="328" cy="60" r="6"/></g>
+ <path d="M50 44q7-3 12 2q3-7 12-7M89 25q5-2 9 2q3-5 9-5" stroke="#57998e" stroke-width="2" stroke-linecap="round"/>
+ </svg><ol>${stages.map(([icon,name,desc],i)=>`<li class="${i+1<=n?'active':''}"><span>${ic(i+1<n?'Check':icon,19)}</span><div><b>${name}</b><small>${desc}</small></div></li>`).join('')}</ol></div>`;
 }
-// S01–S03. Only confirmed fields can become a saved plan.
+function goalSide(p){
+ const x=snapshot(p),time=p.months-p.month,paid=['paid','collected'].includes(st.payment?.stage),title=paid?(st.preview?'Simulated payment':'Payment recorded'):st.preview?'Payment preview':'Your goal';
+ return `<div class="goal ledgerCard"><div class="cardTop"><span>${ic('Flag',18)}${title}</span><h2>${goal()}</h2><div class="pair"><span>${time?time+' months left':'Payment date'}</span><b>${dueMonth(p.months)}</b></div></div>
+ ${paid?`<div class="balance"><span>Left after payment</span><h2>${inr(x.held-st.payment.price,true)}</h2></div>`:`<div class="balance"><span>${st.preview?'Projected at deadline':p.month?'Balance after month '+p.month:'Starting balance'}</span><h2>${inr(x.held,true)}</h2>${progress(x.held,x.target)}<div class="pair"><span>${Math.floor(100*x.held/x.target)}% ${st.preview?'projected':'saved'}</span><span>of ${inr(x.target)}</span></div></div>`}
+ ${time?`<div class="ledgerSub">${line('Next deposit',inr(x.next))}${line('Estimated at deadline',inr(x.projected,true))}</div>`:''}</div>`;
+}
 function captureFields(){
- const x=extract(st.text);
- if(otherGoal(st.text))return hint('This example supports a bike purchase only. Enter the bike details manually or change the note.','Info','amber');
- return `<div class="found"><span>Price in note<b>${x.price?inr(x.price):'Enter price'}</b></span><span>Time to purchase<b>${x.months?x.months+' months':'Enter months'}</b></span></div>${x.offers||x.fees||!x.price?hint('Check the full on-road price. We leave unclear amounts for you to enter.','Info','amber'):!x.months?hint('Enter the number of months on the next screen.','CalendarDays'):''}`;
+ const x=extract(st.text),name=labelFrom(st.text);
+ if(!st.text.trim())return `<div class="draftTip">${ic('LockKeyhole',16)}<span>Your note stays in this browser. Use fictional numbers.</span></div>`;
+ return `<div class="draft"><div class="pair"><b>${esc(st.source)}</b><span>Editable next</span></div>
+ ${line('Goal',name?esc(name):'Add a name')}${line('Cost today',x.price?inr(x.price):'Add cost')}${line('Deadline',x.months?dueMonth(x.months)+' · '+x.months+' mo':'Add a date')}
+ ${x.held!=null?line('Already saved',inr(x.held)):''}${x.monthly!=null?line('Monthly limit',inr(x.monthly)):''}
+ ${x.offers||x.fees?hint('Confirm the full cost. Instalments and partial quotes can be misleading.','Info','amber'):''}</div>`;
 }
 function capture(){
- return {left:art('Aarav’s bike','','Editable example'),kicker:'Set up your goal',title:'Plan your purchase',intro:'Tell us the price and when you want to buy the bike.',body:`
- <div class="composer">${note('note',st.text)}
- <div class="tools">${btn('upload',ic('ImagePlus',18)+'Screenshot','tool')}${btn('voice',ic('Mic',18)+'Voice sample','tool')}${tiny('type','Pencil','Edit your goal')}</div></div>
- <div class="extract"><h3 id="sourceCaption">${esc(st.source)}</h3><div id="extracted" aria-live="polite">${captureFields()}</div></div>`,
- actions:actions(btn('next1','Review details','primary','',otherGoal(st.text)),btn('manual','Enter bike details myself','plain'))};
+ return {left:journey(1),kicker:'01  /  Goal',title:'What are you saving for?',intro:'Tell us your goal, its cost today and when you’ll need the money, 6 to 36 months from now.',body:`
+ <div class="composer"><textarea id="note" spellcheck="false" aria-label="Describe your goal" rows="3" maxlength="500" placeholder="I’m saving for …&#10;It costs ₹… and I need it in … months.">${esc(st.text)}</textarea>
+ <div class="tools">${btn('upload',ic('ImagePlus',18)+'Screenshot','tool')}${btn('voice',ic('Mic',18)+'Voice sample','tool')}</div></div>
+ <div id="extracted" aria-live="polite">${captureFields()}</div>`,
+ actions:actions(btn('next1','Continue to budget','primary','ArrowRight'),btn('manual','Enter details manually','plain'))};
 }
 function enter(manual){
- if(!manual&&otherGoal(st.text))return;
- const f=extract(st.text);
+ const x=extract(st.text);
  st.manual=manual;
- st.draft={...basePlan(),price:manual?null:f.price,months:manual?null:f.months};
- st.fees='';st.reserve=false;go(2);
+ if(st.draftSource!==st.text||st.manualDraft!==manual){
+   st.goal=manual?'':labelFrom(st.text);
+   st.draft={...blankPlan(),...(!manual?{price:x.price,months:x.months,held:x.held,monthly:x.monthly}:{})};
+   st.draftSource=st.text;st.manualDraft=manual;
+   st.fees='';st.reserve=false;
+ }
+ go(2)
 }
+
 const feeChoices=()=>choice('fee-yes','Yes',st.fees==='yes')+choice('fee-unsure','Unsure',st.fees==='unsure');
 function confirmPlan(){
  const p=st.draft,edit=st.edit,monthly=edit?sched(p,p.month+1):p.monthly;
  const adjustable=!p.month&&!(edit&&(p.opening||p.equity||Object.keys(p.orders).length));
  const entered=st.tightKnown??(p.tight!=null?'yes':'');
  const flexible=st.flexKnown??(p.spare==null?'':p.spare?'yes':'no');
- return {left:art('Aarav’s bike',edit?'Editing':'',edit?'Your plan':'Editable example'),back:edit||st.rechecking?'home':'capture',kicker:edit?'Edit goal':'Check the details',title:edit?'Update your plan':'Confirm your bike budget',body:`
+ return {left:edit||st.rechecking?goalSide(st.saved):journey(2),back:edit||st.rechecking?'home':'capture',kicker:edit?'Edit goal':st.rechecking?'Review risk':'02  /  Budget',title:edit?'Update your plan':'What fits your budget?',body:`
  <div class="form">
- <h3>${edit?'Your purchase':st.manual?'Bike details':'Purchase details'}</h3>
- ${field('price',p.month?'Starting price':'On-road price today',p.price,'₹',p.month||st.rechecking?'readonly':'')}
- ${field('months',p.month?'Payment month':'Buy in',p.months,p.month?'of plan':'months',st.rechecking?'readonly':'')}
- ${!p.month?`<div class="fees"><span>Includes registration and insurance? *</span><div class="options" id="fees">${feeChoices()}</div><p id="feeNote" class="fine amber" ${st.fees==='unsure'?'':'hidden'}>You can check an estimate. Confirm the full bill to save.</p></div>`:''}
- <h3>Money available ${edit?'':'<small>Example amounts</small>'}</h3>
- ${field('held',p.month?'Starting balance':'Saved for the bike',p.held,'₹',adjustable&&!st.rechecking?'':'readonly')}
+ ${!edit&&!st.rechecking?`<label class="nameLabel" for="goalName">Goal name<input autocomplete="off" type="text" id="goalName" value="${esc(st.goal)}" placeholder="Name your goal" maxlength="55"></label>`:''}
+
+ ${field('price',p.month?'Starting cost':'Full cost today',p.price,'₹',p.month||st.rechecking?'readonly':'')}
+ ${field('months',p.month?'Payment month':'Time to goal',p.months,p.month?'of plan':'months',st.rechecking?'readonly':'')}
+ ${!p.month?`<div class="fees"><span>Includes all required fees? *</span><div class="options" id="fees">${feeChoices()}</div><p id="feeNote" class="fine amber" ${st.fees==='unsure'?'':'hidden'}>You can check an estimate. Confirm the full bill to save.</p></div>`:''}
+ <h3>What you can set aside</h3>
+ ${field('held',p.month?'Starting balance':'Already saved',p.held,'₹',adjustable&&!st.rechecking?'':'readonly')}
  ${!edit&&!st.rechecking?exp('Already invested some of this?',`<p>Included in the amount above. Enter the current values, excluding your emergency savings.</p>${field('existing','In debt funds',p.existing)}${field('equity','In equity',p.equity)}`):''}
  ${field('monthly','Monthly limit after bills',monthly,'₹',st.rechecking?'readonly':'')}
- ${checked('reserve','My emergency savings are separate. *',st.reserve)}
+ ${checked('reserve','I’ve kept emergency money separate. *',st.reserve)}
+ <details class="riskBox" ${p.tight!=null||p.willing!=null||p.spare!=null||st.rechecking?'open':''}>
+ <summary>Check my risk limits ${ic('ChevronDown',17)}</summary>
  <h3>If one payday is tight</h3>
  <p class="fine">How much could you still put aside after bills?</p>
  <div class="options" id="tightChoices">${choice('tight-full','Full amount',entered==='yes'&&p.tight===monthly)}${choice('tight-zero','₹0',p.tight===0)}${choice('tight-other','Other',entered==='yes'&&!!p.tight&&p.tight!==monthly)}${choice('tight-unknown','Unsure',!entered)}</div>
@@ -106,7 +137,7 @@ function confirmPlan(){
  <p class="fine">Backup is never added to your balance.</p>
  <h3>What fall would you accept?</h3>
  <p class="fine">A fund could leave you with less than projected. Enter the most you’d be comfortable losing from that estimate. ₹0 or blank keeps new money in savings.</p>
- ${field('comfort','Acceptable fall · optional',p.willing)}
+ ${field('comfort','Acceptable fall · optional',p.willing)}</details><p class="fine">Optional. With no loss limit, new deposits stay in savings.</p>
  </div>${p.month?hint('Your recorded deposits stay unchanged.','ShieldCheck'):''}`,
  actions:actions(btn('next2',edit?'Review changes':'Check my plan'))}
 }
@@ -114,6 +145,7 @@ const selectedIn=id=>$(id).querySelector('[aria-pressed="true"]')?.dataset.a.spl
 async function confirmDetails(){
  const price=val('price'),months=val('months'),monthly=val('monthly'),held=val('held'),p=st.draft;
  const errors=[];
+ if($('goalName')){st.goal=value('goalName').replace(/\s+/g,' ');if(!st.goal||!/[\p{L}]/u.test(st.goal))errors.push(['goalName','Name the goal you are saving for.'])}
  const tightChoice=selectedIn('tightChoices'),flex=selectedIn('flexChoices');
  const tight=tightChoice==='full'?monthly:tightChoice==='zero'?0:tightChoice==='other'?val('tight'):null;
  const spare=flex==='no'?0:flex==='yes'?val('spare'):null;
@@ -139,7 +171,7 @@ async function confirmDetails(){
  if(!p.month){q.monthly=monthly;q.future={}}
  else if(monthly!==sched(p,p.month+1))q.future=addMonthly(p,p.month+1,monthly).future;
  if(!st.edit)q.opening=existing;
- q.caseId=regular(q)&&!p.month?'aarav_base':null;
+ q.caseId=st.suspended&&regular(q)&&!p.month?'aarav_base':null;
  st.reserve=true;st.draft=q;
  if(st.edit)return propose(q,'edit',2);
  st.share=50;st.analysis=await service('plan',{p:q,share:50});
@@ -148,7 +180,7 @@ async function confirmDetails(){
 
 function amounts(p,showGap=true){
  const x=snapshot(p);
- return `<div class="values">${line('Projected balance',inr(x.projected,true))}${line(p.quote?'Updated bike price':'Estimated bike price',inr(x.target))}${showGap?line(x.gap>0?'Still needed':'Left over',inr(Math.abs(x.gap),true),x.gap>0?'deficit':'surplus'):''}</div>`
+ return `<div class="values">${line('Projected balance',inr(x.projected,true))}${line(p.quote?'Updated cost at deadline':'Estimated cost at deadline',inr(x.target))}${showGap?line(x.gap>0?'Still needed':'Left over',inr(Math.abs(x.gap),true),x.gap>0?'deficit':'surplus'):''}</div>`
 }
 function splitTable(c1,c2,a,b){
  const cells=['Savings','Debt','Equity'].map((t,i)=>`<tr><th scope="row"><i class="dot d${i}"></i>${t}</th><td>${inr(a[i])}</td><td>${inr(b[i])}</td></tr>`).join('');
@@ -157,7 +189,7 @@ function splitTable(c1,c2,a,b){
 function method(p){return exp('How we calculated this',methodBody(p))}
 function methodBody(p){
  const f=snapshot(p);
- return `${line('Starting savings',inr(p.held))}${line('Total contributions',inr(f.inflow-p.held))}${line('Interest credited',inr(f.projected-f.inflow,true))}${line('Price rise since quote',inr(f.target-(p.quote?.value||p.price),true))}<p>We add deposits at month-end. Savings earn an illustrative 3% and debt 7% on each month’s opening balance. We assume no gains on equity. Interest accrues monthly and posts every 12 months. We exclude uncredited interest. The bike price grows at an assumed 5% annually from the latest quote, prorated exponentially for part years.</p><p>Illustration before tax and charges. Rates and prices can change. Debt at 7% is an illustration, with the same timing and no guarantee.</p>`
+ return `${line('Starting savings',inr(p.held))}${line('Total contributions',inr(f.inflow-p.held))}${line('Interest credited',inr(f.projected-f.inflow,true))}${line('Price rise since quote',inr(f.target-(p.quote?.value||p.price),true))}<p>We add deposits at month-end. Savings earn an illustrative 3% and debt 7% on each month’s opening balance. We assume no gains on equity. Interest accrues monthly and posts every 12 months. We exclude uncredited interest. The target grows at an assumed 5% annually from the latest quote, prorated exponentially for part years.</p><p>Illustration before tax and charges. Rates and prices can change. Debt at 7% is an illustration, with the same timing and no guarantee.</p>`
 }
 function estimateGap(g){
  if(!paise(Math.abs(g)))return 'Just enough';
@@ -170,9 +202,10 @@ function verdict(){
  const reasons={existing:'You already hold investments. Check the existing balance separately from the next deposit.',covered:'Savings already cover the purchase in this estimate. There is no reason to add risk.',time:'There isn’t enough earning time to justify a new fund deposit after a fall.',unknown:'We don’t know how much you could cover on a tight payday. Keep new deposits in savings.',unwilling:'You haven’t confirmed a loss you’d accept. Keep new money in savings.',none:'Your loss limit is zero. Keep new deposits in savings.',capacity:'The fund comparison needs more backup than you confirmed. Savings stay selected.',choice:'You can compare a fund split. Savings stay selected unless you review and approve a change.'};
  const move=a?.reduce&&(a.reduce.opening!==p.opening||a.reduce.equity!==p.equity);
  const reconsider=st.look&&!p.month&&!selected&&!unknown&&!st.check;
- return {p,back:st.look?'home':'confirm',kicker:st.look?'My bike · Allocation':'Your plan · Month '+p.months,title:estimateGap(x.gap),body:`
+ return {p,back:st.look?'home':'confirm',kicker:st.look?'Allocation · '+dueMonth(p.months):'03  /  Plan · '+dueMonth(p.months),title:estimateGap(x.gap),body:`
  ${unknown?hint('Estimate only. Confirm the full price before saving.','Info','amber'):''}
  ${amounts(p,false)}
+ <p class="fine">${st.look?'Based on recorded deposits and your remaining plan.':'Based on '+inr(p.monthly)+' a month.'} We assume 5% annual cost growth, 3% on savings${selected?', 7% on debt':''} and no equity gains.</p>
  ${!st.look&&a.min>p.monthly&&!selected?`<p class="reason">Savings would need <b>${inr(a.min)} a month</b>. That’s ${inr(a.min-p.monthly)} above your limit. We’ve kept your budget and date.</p>`:''}
  <h3>${selected?'Current allocation':'Keep it in savings'}</h3>
  ${splitTable('Held now','Next deposit',x.heldSplit,x.nextSplit)}
@@ -184,7 +217,7 @@ function verdict(){
  `${line('All debt at 7% · illustration',status(a.all.gap))}
  ${btn('compare','Compare risk and returns','plain','ChevronRight')}`}`}
  ${method(p)}`,
- actions:st.look?actions(btn('home','Back to my bike')):unknown?actions(btn('confirm','Check purchase price')):actions(btn('save',selected?'Keep this allocation':'Save the savings plan'),btn('confirm','Edit details','plain'))};
+ actions:st.look?actions(btn('home','Back to my plan')):unknown?actions(btn('confirm','Check purchase price')):actions(btn('save',selected?'Save this allocation':'Save my plan'),btn('confirm','Edit budget','plain'))};
 }
 async function compare(share=st.share){
  const p=st.draft;
@@ -240,30 +273,33 @@ function setNotice(t,x,i){st.notice=[t,x,i||'CircleCheck']}
 function home(){
  if(st.debt||st.kabir)return caseHome();
  const p=st.saved,x=snapshot(p),end=p.month>=p.months,isRaise=p.caseId==='aarav_raise',job=p.caseId==='aarav_job',e=events[p.caseId],r=st.recovery,check=st.check;
- if(end)return finish(p,x);
- const due=p.month+1;
- const needsReview=!st.kept&&r&&x.gap>0&&r.type!=='limit';
- const promptLimit=isRaise&&!st.kept;
- const report=check?notice('Check saved. No deposit recorded.',check.remind?'Day 20 · Only count the refund if it arrived.':'Use one total. Do not add a refund twice.','CircleCheck'):st.notice?notice(...st.notice):e?notice(...e):'';
- const record=btn('actual','Record what arrived',promptLimit||needsReview?'plain':'primary');
+ if(end||st.preview)return finish(p,x);
+ const due=p.month+1,short=x.gap>.004;
+ const needsReview=!st.kept&&r&&short&&r.type!=='limit',promptLimit=isRaise&&!st.kept;
+ const report=check?notice('Check saved. No deposit recorded.',check.remind?'Only count the refund if it arrived.':'Record one total. Don’t add the same refund twice.','CircleCheck'):st.notice?notice(...st.notice):'';
+ const record=btn('actual','Record month '+(check?.month||(job?14:due))+' deposit',promptLimit||needsReview?'plain':'primary');
  const primary=check?btn('actual','Record month '+check.month+' total'):promptLimit?(r?.type==='limit'?btn('recovery','Compare start dates'):btn('limit','Check my new limit')):needsReview?btn('recovery','Review the gap'):record;
- return {kicker:check?'My bike · Deposit pending':p.month?'My bike · Month '+p.month+' of '+p.months:'My bike · '+p.months+' months left',title:check?'Month '+check.month+' check-in':e&&!st.notice?e[0]:estimateGap(x.gap),body:`
+ const label=job?'Next deposit · Month 14':'Month '+due+' plan'+(x.nextSplit[1]?' · Split':' · Savings');
+ return {kicker:check?'Deposit pending':p.month?'Month '+p.month+' of '+p.months:'Your plan · '+p.months+' months',title:check?'Month '+check.month+' check-in':e&&!st.notice?e[0]:short?estimateGap(x.gap):'On track for '+dueMonth(p.months),body:`
  ${e&&!st.notice&&!check?`<p class="reason">${e[1]}</p>`:report}
- ${amounts(p,Boolean(check||e&&!st.notice))}
- <div class="deposit">${check?`${line('Month '+check.month+' deposit','Unconfirmed')}<p class="fine">${check.month>due?'Recording month '+check.month+' assumes full deposits in months '+due+'–'+(check.month-1)+'. ':''}Your saved balance is still at month ${p.month}.</p>`:line(job?'Next deposit · Month 14':'Month '+due+' plan'+(x.nextSplit[1]?' · Split':' · Savings'),job?'₹3,000':inr(x.next))}
- ${primary}${check?btn('clearCheck','Dismiss check','plain'):promptLimit||needsReview&&!job?record:''}</div>
+ ${amounts(p,Boolean(check||e&&!st.notice||!short))}
+ <div class="deposit">${check?`${line('Checked amount',inr(check.safe))}<p class="fine">${check.month>due?'Recording month '+check.month+' assumes full deposits in months '+due+'–'+(check.month-1)+'. ':''}Only confirm what actually arrived.</p>`:line(label,job?'₹3,000':inr(x.next))}
+ ${primary}${check?btn('clearCheck','Dismiss check','plain'):promptLimit||needsReview?record:''}</div>
  <div class="links">
- ${!check&&!job?item('bad','CalendarClock','One Bad Month','Try a smaller deposit without recording it'):''}
- ${r&&x.gap>0&&st.kept?item('recovery','CalendarClock','Review the gap','See what changed'):''}
+ ${!check&&!job?item('bad','CalendarClock','One Bad Month','Check how much you can spare this payday'):''}
+ ${r&&short&&st.kept&&r.type!=='extra'?item('recovery','CalendarClock','Review the gap','See what changed'):short&&!check&&!job&&!isRaise&&!needsReview?item('limit','TrendingUp','Compare a higher deposit','Only if more is available after bills'):''}
  ${item('allocation','ChartPie','Where my money goes')}
- ${item('rides','Route','Try Your Future','Optional · Check monthly running costs')}</div>`,
+ ${item('rides','Route','Try Your Future','Check your monthly budget after reaching this goal')}
+ ${!check?item('advance','Flag','Preview payment day',dueMonth(p.months)+' · Assume the remaining deposits arrive'):''}
+ </div>`,
  actions:check||job?'':actions(`<div class="inline">${btn('edit','Edit goal details','plain')}${btn('price','Update price','plain')}</div>`)};
 }
+
 function recordSheet(){
  const p=st.saved,b=st.check,m=b?.month||(p.caseId==='aarav_job'?14:p.month+1);
  const limit=sched(p,m);
- sheet('What reached your bike fund?',`<p>Month ${m} · ${b&&m>p.month+1?'Assumes all '+(m-1)+' earlier deposits arrived. ':''}Leave out any pending reimbursement.</p>
- ${field('actualAmount','Total deposited this month',null)}
+ sheet('What reached your goal?',`<p>Month ${m} · ${b&&m>p.month+1?'Assumes all '+(m-1)+' earlier deposits arrived. ':''}Leave out any pending reimbursement.</p>
+ ${field('actualAmount','Total deposited this month',b&&!st.suspended?b.safe:null)}
  <div class="options">${[...new Set([0,...(b?[b.safe]:[]),limit])].map(x=>choice('actual-'+x,inr(x))).join('')}</div>
  ${actions(btn('record','Confirm deposit'),btn('close','Cancel','plain'))}`)
 }
@@ -279,7 +315,7 @@ async function recordDeposit(){
 }
 function priceSheet(){
  const p=st.saved;
- sheet('Update the on-road price',`<p>Use a confirmed quote for month ${p.month}. This changes the estimate. Your deposits stay the same.</p>${field('quote','Price now',Math.round(quote({...p,months:p.month})))}${actions(btn('confirmPrice','Update estimate'),btn('close','Cancel','plain'))}`);
+ sheet('Update the full cost',`<p>Use a confirmed quote for month ${p.month}. This changes the estimate. Your deposits stay the same.</p>${field('quote','Price now',Math.round(quote({...p,months:p.month})))}${actions(btn('confirmPrice','Update estimate'),btn('close','Cancel','plain'))}`);
 }
 function confirmPrice(){
  const n=val('quote'),p=st.saved;if(!n)return warn('Enter a confirmed price.','quote');
@@ -290,56 +326,81 @@ function confirmPrice(){
  setNotice('Quote updated',inr(n)+' confirmed for month '+p.month+'. Your existing instructions stay in place.');go(delta>.004&&snapshot(p).gap>.004?6:4);
 }
 function finish(p,x){
- let pay=st.payment;
- if(pay?.stage==='paid'||pay?.stage==='collected'){
-  const done=pay.stage==='collected';
-  return {left:art('My bike',done?'Collected':'Paid','Aarav’s goal'),kicker:'Month '+p.months,title:done?'Bike collected':'Waiting for collection',body:notice(done?'Goal complete':'Payment recorded',done?'You marked the bike as collected.':'You reported paying the seller outside this simulation.')+line('Before payment',inr(x.held,true))+line('Paid externally',inr(pay.price))+line('Balance left',inr(x.held-pay.price,true)),actions:actions(done?btn('reset','Restart simulation'):btn('collected','I collected the bike'),done?'':btn('wait','Still waiting','plain'))}
+ const pay=st.payment,preview=st.preview;
+ const held=preview?x.projected:x.held,done=pay?.stage==='collected',pending=pay?.stage==='unknown';
+ const when=preview?'Payment preview · '+dueMonth(p.months):'Month '+p.months+' · Payment date';
+ const exit=preview?btn('exitPreview','Back to my plan','plain'):'';
+ const side=preview?goalSide({...p,month:p.months,caseId:null}):goalSide(p);
+ if(pay?.stage==='paid'||done){
+  return {left:side,back:preview?'exitPreview':'',kicker:when,title:done?(preview?'Goal complete in this preview':'Goal complete'):isService()?'Payment recorded':'Confirm receipt',body:
+  notice(done?goal()+' · Complete':preview?'Simulated payment':'External payment recorded',done?'You’ve reached your goal.':isService()?'Check that your payment was accepted.':'Confirm you received what you paid for.','CircleCheck')+
+  line(preview?'Projected at deadline':'Available at deadline',inr(held,true))+line('Final bill',inr(pay.price))+line('Left after payment',inr(held-pay.price,true))+
+  (preview?hint('This is a preview. Your saved balance and deposits are unchanged.'):''),actions:done?actions(preview?btn('exitPreview','Return to my plan'):btn('reset','Start over')):actions(btn('collected',isService()?'Confirm goal reached':'Confirm I received it'),exit||btn('wait','Still waiting','plain'))};
  }
- const gap=pay?.price!=null?pay.price-x.held:x.gap;
- return {kicker:'Month '+p.months+' · Payment date',title:gap>.004?'The bike is still out of reach':'Check before paying',body:`
- ${line('Available after deposits',inr(x.held,true))}${line(pay?.price?'Confirmed price':'Estimated price',inr(pay?.price||x.target))}${line('After the purchase',status(gap))}
- ${pay?.stage==='unknown'?hint('The debit is unconfirmed. Check with your bank before recording a payment.','CircleAlert','amber'):''}
- ${gap>.004?hint('The amount due exceeds your savings. The goal stays open and no purchase is recorded.','Info','amber'):hint('Confirm the seller’s final bill and that the money is accessible. This demo never pays the seller.','ShieldCheck')}
- ${method(p)}`,actions:actions(pay?.stage==='ready'?btn('paid','I paid outside Groww'):btn('bill','Check final price'),pay?.stage==='ready'?btn('uncertain','Payment is uncertain','plain'):btn('holdEnd','Keep goal open','plain'))}
+ const gap=(pay?.price??x.target)-held,short=gap>.004;
+ return {left:side,back:preview?'exitPreview':'',kicker:when,title:pending?'Check the payment first':short?moneyGap(gap)+' at the deadline':pay?.stage==='ready'?'The bill fits your budget':'Check the final cost',body:`
+ ${preview?`<p class="reason">This preview assumes all ${p.months-p.month} remaining deposits arrive. Your saved balance is still ${inr(x.held,true)}.</p>`:''}
+ ${line(preview?'Projected balance':'Balance at deadline',inr(held,true))}${line(pay?.price?'Confirmed bill':'Estimated final cost',inr(pay?.price||x.target,true))}${line('After payment',status(gap))}
+ ${pending?hint('Check the status before trying again. An uncertain payment keeps this goal open.','CircleAlert','amber'):short?hint('You cannot mark this goal as paid while the bill exceeds the balance.','Info','amber'):hint('Check the final amount and access to funds. No payment is made here.','ShieldCheck')}
+ ${method(p)}`,actions:actions(pay?.stage==='ready'?btn('paid',preview?'Simulate external payment':'I paid outside Groww'):btn('bill',pending?'Recheck payment details':'Check final price'),`${pay?.stage==='ready'?btn('uncertain','Payment is uncertain','plain'):''}${exit||btn('holdEnd','Keep goal open','plain')}`)}
 }
 function bill(){
- sheet('Verify the final bill',`${field('bill','Final on-road price',st.payment?.price??Math.ceil(snapshot(st.saved).target))}${checked('funds','I can access my bike savings today.') }${actions(btn('billcheck','Check amount'),btn('close','Cancel','plain'))}`)
+ sheet('Verify the final bill',`${field('bill','Final cost',st.payment?.price??Math.ceil(snapshot(st.saved).target))}${checked('funds',st.preview?'Assume the projected funds are accessible by the deadline.':'I can access the goal balance today.')}${actions(btn('billcheck','Check amount'),btn('close','Cancel','plain'))}`)
 }
+
 // S05. A rehearsal never writes to the ledger. recordDeposit() is the only actual confirmation.
 function startBad(){
  const p=st.saved;
- const month=p.month<12&&p.months>=12&&!p.month?12:p.month+1;
- st.bad={month,available:3700,family:3000,refund:2300,refundState:'pending',side:'before',text:'I have ₹3,700 left. I send ₹3,000 home on the 8th. Work owes me ₹2,300 for travel.'};
+ if(!st.suspended){
+  st.bad={month:p.month+1,available:null,family:0,refund:0,side:null,text:'',draft:true};
+ }else{
+  const month=!p.month&&p.months>=12?12:p.month+1;
+  st.bad={month,available:3700,family:3000,refund:2300,refundState:'pending',side:'before',text:'I have ₹3,700 left. I send ₹3,000 home on the 8th. Work owes me ₹2,300 for travel.'};
+ }
  go(5)
 }
+function monthInputs(b){
+ return `${st.suspended?note('monthNote',b.text)+`<div class="inline">${btn('readNote','Read note','plain')}${btn('sentExample','Try a paid example','plain')}</div>`:
+ `<details class="monthCapture"><summary>Use a note instead ${ic('ChevronDown',17)}</summary>${note('monthNote',b.text)}${btn('readNote','Read note','plain')}<p class="fine">Use separate sentences for your balance, family payment and refund. Check the amounts below.</p></details>`}
+ ${field('free','Balance after other bills',b.available)}
+ ${field('family','Family payment',b.family)}
+ <div id="timingBox" ${b.family?'':'hidden'}><p class="question">Is this balance from before or after sending money home?</p><div class="options" id="side">${choice('side-before','Before',b.side==='before')}${choice('side-after','After',b.side==='after')}</div></div>
+ ${field('refund','Reimbursement',b.refund)}
+ <div id="refundBox" ${b.refund?'':'hidden'}><p class="question">What happened to the reimbursement?</p><div class="options refunds" id="refundChoices">${refundButtons()}</div><p class="fine" id="guess">Confirm the status even if it appears in your note.</p></div>
+ <p class="fine">Leave payments and refunds at ₹0 if they don’t apply. Exclude emergency savings.</p>`;
+}
+function refreshMonthFields(){
+ $('timingBox').hidden=!val('family');$('refundBox').hidden=!val('refund');
+}
 function oneBad(){
- const p=st.saved,b=st.bad,z=badState(p,b),before=b.side==='before',canCheck=z.cleared>z.safe;
- const explain=z.uncovered?'Your family payment is '+inr(z.uncovered)+' short. Cover it before making any deposit.':before?'Set aside the family payment first.':'The family payment is already reflected in this balance.';
+ const p=st.saved,b=st.bad;
+ if(b.draft)return {kicker:'One Bad Month · Month '+b.month,back:'home',title:'What can you spare today?',intro:'Your planned deposit is '+inr(sched(p,b.month))+'. Check a smaller amount before recording it.',body:monthInputs(b),actions:actions(btn('applyBad','Check this payday'),btn('dismissBad','Leave plan unchanged','plain'))};
+ const z=badState(p,b),before=b.side==='before',canCheck=z.cleared>z.safe;
+ const explain=z.uncovered?'Your family payment is '+inr(z.uncovered)+' short. Cover it before making any deposit.':b.family?before?'Set aside the family payment first.':'The family payment is already reflected in this balance.':'Your monthly limit still applies.';
  const title=z.safe?inr(z.safe)+' fits today':z.uncovered?'Bills come first':'No deposit fits today';
- return {left:art('Aarav’s bike','Month '+b.month,'Rehearsal'),kicker:'One Bad Month · Month '+b.month,back:'home',title,body:`
+ return {kicker:'One Bad Month · Month '+b.month,back:'home',title,body:`
  <p class="fine drill">Rehearsal only. ${b.month>p.month+1?'Assumes full deposits through month '+(b.month-1)+'. ':''}No deposit is recorded.</p>
- <p class="prompt" id="when">Was ${inr(b.available)} your balance before or after sending ${inr(b.family)} home?</p>
- <div class="options timing" aria-labelledby="when" role="group">${choice('timing-before','Before sending',before)}${choice('timing-after','After sending',!before)}</div>
- <div class="equation">
- ${line('Balance after other bills',inr(b.available))}
- ${line('Family payment',before?'−'+inr(b.family):'Already sent')}
- ${line('Fits within '+inr(z.limit)+' limit',inr(z.safe),'total')}
- </div>
+ ${b.family?`<p class="prompt" id="when">Was ${inr(b.available)} your balance before or after sending ${inr(b.family)} home?</p>
+ <div class="options timing" aria-labelledby="when" role="group">${choice('timing-before','Before sending',before)}${choice('timing-after','After sending',!before)}</div>`:''}
+ <div class="equation">${line('Balance after other bills',inr(b.available))}
+ ${b.family?line('Family payment',before?'−'+inr(b.family):'Already sent'):''}
+ ${line('Fits within '+inr(z.limit)+' limit',inr(z.safe),'total')}</div>
  <p class="reason ${z.uncovered?'amber':''}">${explain}</p>
- ${line(refundWords[b.refundState],inr(b.refund))}
- ${b.refundState!=='pending'?hint('Nothing extra counted. '+(b.refundState==='included'?'It is already in this balance.':'Only use money you know has cleared.')):''}
+ ${b.refund?line(refundWords[b.refundState],inr(b.refund)):''}
+ ${b.refund&&b.refundState!=='pending'?hint('Nothing extra counted. '+(b.refundState==='included'?'It is already in this balance.':'Only use money you know has cleared.')):''}
  ${btn('badedit',ic('Pencil',16)+'Edit note or amounts','plain')}
- <h3>Monthly total · Gap at month ${p.months}</h3>
+ <h3>Effect on your goal in month ${p.months}</h3>
  ${z.safe>0?line('Save '+inr(z.safe),moneyGap(z.gap(z.safe))):''}
  ${line('Skip this month',moneyGap(z.gap(0)))}
  ${canCheck?line(inr(z.cleared)+' if cleared',moneyGap(z.gap(z.cleared))):''}
  ${z.uncovered&&canCheck?'<p class="fine">After covering the bill and receiving the refund.</p>':''}`,
- actions:actions(btn('remind',canCheck?'Save a check for day 20':'Save this check'),btn('dismissBad','Leave plan unchanged','plain'))};
+ actions:actions(st.suspended?btn('remind',canCheck?'Save a check for day 20':'Save this check'):btn('checkedDeposit','Review month '+b.month+' deposit'),btn('dismissBad','Leave plan unchanged','plain'))};
 }
+
 function updateTiming(side){
  const b=st.bad;
  b.side=side;
- b.text=monthText(b);
+ if(st.suspended)b.text=monthText(b);
  go(5,true);
  document.querySelector('[data-a="timing-'+side+'"]').focus({preventScroll:true});
 }
@@ -349,11 +410,7 @@ function monthText(b){
  return 'I have '+inr(b.available)+' left. '+(b.side==='before'?'I will send ':'I already sent ')+inr(b.family)+' home. '+refundWords[b.refundState]+' · work refund '+inr(b.refund)+'.';
 }
 function badEdit(){
- const b=st.bad;
- sheet('Check this month',`<p>Use fictional amounts. This demo reads a short example locally. Check each figure before continuing.</p>${note('monthNote',b.text)}<div class="inline">${btn('readNote','Read note','plain')}${btn('sentExample','Try an already-paid example','plain')}</div>
- ${field('free','Money left',b.available)}${field('family','Family payment',b.family)}${field('refund','Work refund',b.refund)}
- <p>Is the money left before or after sending money home?</p><div class="options" id="side">${choice('side-before','Before',b.side==='before')}${choice('side-after','After',b.side==='after')}</div>
- <p>What happened to the refund?</p><div class="options refunds" id="refundChoices">${refundButtons()}</div><p class="fine" id="guess">Confirm the status even if it appears in the note.</p>${actions(btn('applyBad','Compare amounts'))}`)
+ sheet('Check this month',monthInputs(st.bad)+actions(btn('applyBad','Compare amounts')))
 }
 function parseBad(){
  const z=extractMonth(value('monthNote'));
@@ -361,17 +418,19 @@ function parseBad(){
  else for(let n of ['free','family','refund'])$(n).value='';
  $('side').innerHTML=choice('side-before','Before')+choice('side-after','After');
  $('refundChoices').innerHTML=refundButtons();$('guess').textContent=z?'Draft reading · '+refundWords[z.guess]+'. Please confirm.':'Check the refund manually.';
+ refreshMonthFields();
  if(!z)return warn('Check the three amounts manually. The note wasn’t clear.');
- dialog.querySelector('.error').hidden=true;
+ if(dialog.open)dialog.querySelector('.error').hidden=true;else $('error').hidden=true;
 }
 async function applyBad(){
- const side=$('side').querySelector('[aria-pressed="true"]')?.dataset.a?.slice(5);
  const available=val('free'),family=val('family'),refund=val('refund');
- if([available,family,refund].includes(null)||!side)return warn('Check the amounts and select Before or After.');
- const refundState=selectedIn('refundChoices');if(!refundState)return warn('Confirm whether the refund is included, pending, cancelled or unclear.');
- const b={available,side,family,refund,refundState,month:st.bad.month};
+ const side=family?selectedIn('side'):'after';
+ if([available,family,refund].includes(null))return warn('Check your amounts. Enter zero if a payment doesn’t apply.');
+ if(!side)return warn('Select Before or After for the family payment.');
+ const refundState=refund?selectedIn('refundChoices'):'unknown';if(!refundState)return warn('Confirm whether the refund is included, pending, cancelled or unclear.');
+ const b={available,side,family,refund,refundState,month:st.bad.month},noteText=value('monthNote');
  await service('refund',{p:st.saved,b});
- st.bad={...b,text:monthText(b)};go(5)
+ st.bad={...b,text:st.suspended?monthText(b):noteText};go(5)
 }
 function exitBad(remind){
  if(!remind){st.bad=null;backHome();return notify('Rehearsal closed. No deposit recorded.')}
@@ -380,10 +439,11 @@ function exitBad(remind){
 }
 // S06. Fresh facts and possible changes are separate.
 function newLimit(){
- sheet('What’s free after bills?',`<p>After 12 deposits of ₹3,000, your pay rose 20%. Check what’s available after family commitments and essentials.</p>
+ const p=st.saved,limit=sched(p,p.month+1),need=minimum(p,p.month+1);
+ sheet('What’s free after bills?',`<p>${p.caseId==='aarav_raise'?'After 12 deposits, your pay rose 20%. ':''}Your next planned deposit is ${inr(limit)}. Use only money left after other commitments.</p>
  ${field('limit','New monthly limit',st.recovery?.limit??null)}
- <p class="fine">For the demo, try ₹4,500 only if it fits your budget.</p>
- ${checked('agreed','I can set this aside without using emergency savings.')}${actions(btn('confirmLimit','Compare start dates'),btn('close','Keep ₹3,000','plain'))}`)
+ <p class="fine">${need>limit?'Starting in month '+(p.month+1)+', '+inr(need)+' per month would cover the current estimate.':'Keep the current amount if it fits.'}</p>
+ ${checked('agreed','I can set this aside without using emergency savings.')}${actions(btn('confirmLimit','Compare start dates'),btn('close','Keep '+inr(limit),'plain'))}`)
 }
 function recover(){
  const p=st.saved,x=snapshot(p),r=st.recovery;
@@ -405,26 +465,27 @@ function recover(){
  }
  if(r.type==='extra'){
   const value=r.extra;
-  return {kicker:'Goal recovery · One-off money',back:'backRecovery',title:'How much can go to the bike?',intro:'Use only cleared money you haven’t already counted. The monthly plan stays the same.',body:`
+  return {kicker:'Goal recovery · One-off money',back:'backRecovery',title:'How much can go to your goal?',intro:'Use only cleared money you haven’t already counted. The monthly plan stays the same.',body:`
   ${field('extra','Free amount',value)}
   <p class="fine">Effect on the estimated gap at month ${p.months}</p>
   <div class="radioRows" id="extraRows" aria-live="polite">${extraOptions(value||0,r.part)}</div>
   ${checked('cleared','The money has arrived and is free to use.',false)}`,actions:actions(btn('reviewExtra','Review amount'),btn('backRecovery','Go back','plain'))}
  }
  const miss=r.miss!=null;
- return {kicker:'Goal recovery · Month '+p.month,back:'home',title:miss?'Your gap grew by '+inr(r.delta):r.type==='job'?'Two deposits are on pause':'Your revised estimate',body:`
+ return {kicker:'Goal recovery · Month '+p.month,back:'home',title:miss?'Your deposit was '+inr(r.miss)+' lower':r.type==='job'?'Two deposits are on pause':'Your revised estimate',body:`
  <div class="result">${status(x.gap)}<p>${miss?'You put away '+inr(p.paid[r.m])+' this month.':'Your latest estimate includes the new facts.'}</p></div>
  ${line('Before this change',moneyGap(r.old))}
  ${miss?line('Smaller deposit','+'+inr(r.miss)):''}
  ${line(miss?'Interest missed':r.type==='job'?'Pause and lost interest':'Price change',(r.delta>=0?'+':'')+inr(r.delta-(r.miss||0),true))}
- ${miss?line('Extra gap',(r.delta>=0?'+':'')+inr(r.delta,true),'deficit'):''}
- ${miss?`<h3>From month ${p.month+1} · Monthly amount</h3>${line('Restore the old gap',inr(minimum(p,p.month+1,false,x.target-r.old)))}${line('Cover the full price',inr(minimum(p,p.month+1)))}`:''}
+ ${miss?line('Impact at deadline',(r.delta>=0?'+':'')+inr(r.delta,true),'deficit'):''}
+ ${miss?`<h3>From month ${p.month+1} · Monthly amount</h3>${line('Restore original projection',inr(minimum(p,p.month+1,false,x.target-r.old)))}${line('Cover the full price',inr(minimum(p,p.month+1)))}`:''}
+ ${p.caseId!=='aarav_job'&&x.gap>.004?item('limit','CalendarClock','Compare a higher deposit','See how the start month affects your goal'):''}
  ${notice('Monthly plan stays at '+inr(sched(p,p.month+1)),'No extra income or risk is assumed.')}
  ${p.caseId==='aarav_job'?hint('Month 13 is paused too. The next planned deposit is ₹3,000 in month 14.','CalendarDays'):p.month===0?item('extra','HandCoins','I received extra money','Edit starting savings to include cleared money once'):item('extra','HandCoins','I received extra money','Check a one-time amount')}`,
  actions:actions(btn('keep','Keep my plan'),p.caseId==='aarav_job'?'':btn('edit','Edit my limits','plain'))}
 }
 function extraOptions(value,part){
- if(!value)return '<p class="fine">Enter the cleared amount to compare keeping none, half or all of it for the bike.</p>';
+ if(!value)return '<p class="fine">Enter the cleared amount to compare keeping none, half or all of it for this goal.</p>';
  return ['None','Half','All'].map((label,i)=>{
   const v=[0,Math.floor(value/2),value][i];if(i===1&&!v)return '';
   return `<button data-a="extra-${i}" class="radio" aria-pressed="${part===i}"><span>${label} · ${inr(v)}</span>${status(snapshot(withExtra(st.saved,v)).gap)}</button>`
@@ -462,7 +523,7 @@ function review(){
  </div>
  <p class="reason">${delta===0?inr(f.held)+' already held stays in place. ':''}${redirect?'Review the revised deposits before accepting.':extra?'Only this one-off amount changes. Future deposits stay as planned.':!raise&&f.next===g.next?'Next deposit stays at '+inr(f.next)+'.':'The previously agreed split still applies.'}</p>
  <h3>At month ${q.months}</h3>
- ${line('Projected balance',inr(g.projected,true))}${line('Estimated bike price',inr(g.target,true))}
+ ${line('Projected balance',inr(g.projected,true))}${line('Estimated cost at deadline',inr(g.target,true))}
  ${line('If you apply',status(g.gap),'total')}${line('If you decline',status(f.gap))}
  ${raise?line('Miss month '+start,status(stressStart(p,start,amount(q,start)))):''}
  <p class="reason">${raise?'That’s '+inr(amount(q,start)-amount(p,start))+' more to set aside each month. ':extra?'This cash would no longer be available for other bills. ':''}Only the simulation changes. No transfer is made.</p>`,actions:reviewButtons(raise?'Apply from month '+start+' in simulation':extra?'Add '+inr(delta)+' in simulation':'Apply to simulation')};
@@ -549,15 +610,34 @@ function caseHome(){
  ${debt?splitTable('Held now','Next deposit',z.before,yes?z.after:[0,3000,0])+line('Tested fall',inr((yes?z.edited:z.continued).loss,true))+
  (!yes?hint('The original deposit exceeds the accepted loss limit. Nothing has moved.','Info','amber'):''):
  splitTable('Before','Now',z.before,yes?z.after:z.before)+line('After a '+z.cut+'% fall',status(z.bill-(yes?z.change:z.stay)))}
- <p class="fine">This is a separate simulation. Your bike plan is unchanged.</p>`,actions:actions(btn('resume','Return to my plan'),btn('examples','Try another scenario','plain'))};
+ <p class="fine">This is a separate simulation. Your own plan is unchanged.</p>`,actions:actions(btn('resume','Return to my plan'),btn('examples','Try another scenario','plain'))};
 }
 function suspend(){
  const old=st.suspended||st;st=newState();st.suspended=old;st.fees='yes';st.reserve=true;
 }
 
-// S08. These costs are isolated from the bike plan and are discarded on exit.
+// S08. The general cost check uses the selected goal. The transport drill belongs only to the separate case.
+function tryFuture(){
+ const p=st.saved,freed=sched(p,p.months),c=st.ownership,edit=st.rides.edit;
+ if(edit||!c)return {back:'skipRides',kicker:'Try Your Future',title:'What changes after you pay?',intro:'If your budget stays the same, your last planned deposit of '+inr(freed)+' becomes free each month.',body:`
+ <h3>One month after your goal</h3>
+ ${field('cost','New monthly costs',c?.cost??null)}
+ <p class="fine">Include recurring costs linked to this goal. Enter ₹0 if there are none.</p>
+ ${field('priority','Keep for other priorities',c?.priority??null)}
+ <p class="fine">Check if the same monthly budget will still cover your priorities. Your saved plan stays unchanged.</p>`,actions:actions(btn('checkFuture','Check the monthly impact'),btn('skipRides','Back to my plan','plain'))};
+ const left=freed-c.cost-c.priority,max=Math.max(0,freed-c.priority);
+ return {back:'skipRides',kicker:'Try Your Future',title:left<0?inr(-left)+' short each month':left===0?'Your budget just fits':inr(left)+' left each month',body:`
+ ${line('Monthly deposit that ends',inr(freed))}
+ ${line('New monthly costs','−'+inr(c.cost))}
+ ${line('Other priorities','−'+inr(c.priority))}
+ ${line('Remaining each month',inr(left),'total')}
+ <p class="reason">${c.priority>freed?'Even with no new costs, your other priorities need '+inr(c.priority-freed)+' beyond this deposit.':'To keep '+inr(c.priority)+' for other priorities, new monthly costs must stay within '+inr(max)+'.'}</p>
+ ${hint('Your saved plan is unchanged.','ShieldCheck')}`,actions:actions(st.check?btn('skipRides','Return to my plan'):btn('advance','Preview payment day','primary','ArrowRight'),`<div class="inline">${btn('futureEdit','Edit costs','plain')}${st.check?'':btn('skipRides','Back to my plan','plain')}</div>`)};
+}
+
 const rideSummary=(z)=>z.stop?(z.min>=st.rides.costs.priority?'Your priority already fits':'Even the best case falls short'):z.diff>0?'Switch at least '+z.needed+' of 10 rides':'Check which rides fit';
 function future(){
+ if(!st.suspended)return tryFuture();
  const r=st.rides,c=r.costs,z=rideState(c,r.answers),done=z.stop&&(!r.more||!z.left);
  if(!r.started)return {kicker:'Try Your Future · Optional',title:rideSummary(z),back:'skipRides',intro:'Try one month of bike ownership. Assume the money you used to save for the bike is still available.',body:`
  ${line('Monthly deposit that ends',inr(c.released))}
@@ -584,37 +664,37 @@ function rideCosts(){
 }
 // Presenter controls. The saved plan is suspended while a separate fixture is shown.
 function examples(){
- const rows=[['debt','ChartPie','The fourth deposit','₹1,07,000 bill · Existing debt fund'],['laptop','Laptop','Allocation change · Kabir’s laptop','Separate example · Equity to savings'],['base','Home','Aarav’s saved bike','Month 0 · Original numbers'],['bad','CalendarClock','One Bad Month','Month 12 · Reimbursement pending'],['raise','TrendingUp','Pay rises by 20%','Month 12 · Twelve full deposits'],['dip','TrendingDown','Equity falls 15%','Month 18'],['price','IndianRupee','Bike price rises 10%','Month 12'],['job','Pause','Two deposits missed','Months 12 and 13'],['rate','Percent','Policy rate cut','Month 6'],['rally','TrendingUp','Equity rises 25%','Month 12']];
- sheet('Demo scenarios',`<p>Each example opens a fresh simulation. Return to this one from the same menu.</p>
+ const rows=[['debt','ChartPie','The fourth deposit','₹1,07,000 bill · Existing debt fund'],['laptop','Laptop','Allocation change · Kabir’s laptop','Separate example · Equity to savings'],['base','Home','Original brief · Saved plan','Month 0 · Original numbers'],['bad','CalendarClock','One Bad Month','Month 12 · Reimbursement pending'],['raise','TrendingUp','Pay rises by 20%','Month 12 · Twelve full deposits'],['dip','TrendingDown','Equity falls 15%','Month 18'],['price','IndianRupee','Bike price rises 10%','Month 12'],['job','Pause','Two deposits missed','Months 12 and 13'],['rate','Percent','Policy rate cut','Month 6'],['rally','TrendingUp','Equity rises 25%','Month 12']];
+ sheet('Demo scenarios',`<p>Competition cases run separately. Your own plan stays in its original tab.</p>
  ${st.suspended?item('resume','Undo2','Return to my original demo'):''}
  ${st.screen===4&&st.saved&&!st.kabir&&!st.payment&&st.saved.month<st.saved.months?item('advance','Flag','Jump to my payment date','Use my current plan and all remaining deposits'):''}
- ${rows.map(([id,i,t,s])=>item('demo-'+id,i,t,s)).join('')}${item('reset','RotateCcw','Reset everything','Start again with the shared listing')}`)
+ ${rows.map(([id,i,t,s])=>item('demo-'+id,i,t,s)).join('')}${item('reset','RotateCcw','Reset everything','Return to a blank goal')}`)
 }
 async function demo(id){
  if(id==='laptop')return alternative('equity',{cut:15,tight:0},true);
  if(id==='debt')return alternative('debt',{cap:2000,part:0},true);
  const result=await service('scenario',{mode:id==='bad'?'base':id});
- suspend();st.saved=result.p;st.analysis=result.analysis;
+ suspend();st.goal='Bike · Official case';st.saved=result.p;st.analysis=result.analysis;
  if(id==='bad')return startBad();
  if(['job','price'].includes(id))st.recovery={type:id,old:snapshot(basePlan()).gap,delta:snapshot(st.saved).gap-snapshot(basePlan()).gap};
  go(4)
 }
 function resume(){st=st.suspended||newState();go(st.screen)}
 function about(){
- sheet('About this simulation',`<p>Independent PMx 2027 concept for a fictional user. No account connection, trade, payment, advice or real notification. Use made-up amounts only.</p>
+ sheet('About this simulation',`<p>Independent PMx 2027 concept for planning a single goal. No account connection, trade, payment, advice or real notification. Use made-up amounts only.</p>
  <h3>What works here</h3><p>Image reading runs locally. Short typed notes use limited rules. Voice uses an editable sample transcript. No live language model or microphone. Confirm every input.</p>
  <h3>How the numbers work</h3><p>The server checks your numerical inputs, calculates plans and rechecks changes before approval. Interactive previews use the same calculation rules. No market feed or predicted equity returns.</p>
- <p>Aarav starts with ₹40,000 and adds ₹3,000 at each month-end. Savings at 3% and the comparison at 7% credit once a year. Bike prices assume a 5% annual increase. Figures are before tax and fees.</p>
- <h3>Privacy</h3><p>Your saved plan can resume in this tab. Sample scenarios are temporary. Reset to clear it. The service processes fictional figures without storing a profile. Notes and photos stay in the browser. Screenshots are read in memory and discarded. No sign-in or analytics.</p>${actions(btn('close','Got it'))}`)
+ <p>We add deposits at month-end. The model assumes 3% annual interest in savings, an illustrative 7% return on debt and 5% annual cost growth. Interest is credited annually. Figures are before tax and fees.</p>
+ <h3>Privacy</h3><p>Your saved plan can resume in this tab. Sample scenarios are temporary. Reset to clear it. Your goal name stays in the tab. The service checks the numbers without storing a profile. Notes and photos stay in the browser. Screenshots are read in memory and discarded. No sign-in or analytics.</p>${actions(btn('close','Got it'))}`)
 }
 function readListing(){
- $('extracted').innerHTML=captureFields();$('sourceCaption').textContent=st.source;
- document.querySelector('[data-a="next1"]').disabled=otherGoal(st.text);
+ $('extracted').innerHTML=captureFields();
+ 
 }
 function voice(){
  sheet('Try a voice sample',`<p>This is an editable example transcript. Your microphone stays off.</p>
- ${item('en','Mic','“This bike costs ₹1,20,000. I want it in exactly two years.”','English')}
- ${item('hi','Mic','“Mujhe yeh bike 2 saal mein chahiye. Price ₹1.2 lakh hai.”','Hinglish')}`)
+ ${item('en','Mic','“I want a laptop for ₹65,000 in 12 months.”','English')}
+ ${item('hi','Mic','“Mujhe ek laptop 12 mahine mein chahiye. Price ₹65,000 hai.”','Hinglish')}`)
 }
 function openOCR(){
  sheet('Read a listing screenshot',`<p>Choose a cropped example with one price. Remove names and account details first. The image stays on this device.</p>${hint('Use a JPG, PNG or WebP under 8 MB. You’ll confirm the price and the date.','ScanLine') }${actions(btn('pick','Choose screenshot'),btn('manual','Enter details myself','plain'))}`)
@@ -626,21 +706,25 @@ $('imageFile').onchange=async e=>{
   const result=await recognise(file);
   if(seq!==token||!$('readState'))return;
   let f=extract(result);
-  if(!f.price||otherGoal(result))throw Error();
-  st.text='This bike costs '+inr(f.price)+'.'+(f.months?' I want it in '+f.months+' months.':'');
-  st.source='From your screenshot · Check the price';go(1);notify('Check the price and add the payment date.');
+  if(!f.price)throw Error();
+  const original=labelFrom(st.text),prior=extract(st.text),duration=f.months??prior.months;
+  st.text=(original?original+' for ':'')+inr(f.price)+(duration?' in '+duration+' months':'')+(prior.held!=null?'. Already saved '+inr(prior.held):'')+(prior.monthly!=null?'. '+inr(prior.monthly)+' per month':'');
+  st.source='From your screenshot · Check the price';go(1);notify('Check your goal name, amount and date.');
  }catch{
-  if(seq===token&&$('readState'))sheet('Let’s check the price manually',`<p>We couldn’t read one reliable full price. Enter the on-road price and date yourself.</p>${actions(btn('manual','Enter details myself'),btn('upload','Try again','plain'))}`)
+  if(seq===token&&$('readState'))sheet('Let’s check the price manually',`<p>We couldn’t read one reliable full price. Enter the goal name, cost and date yourself.</p>${actions(btn('manual','Enter details myself'),btn('upload','Try again','plain'))}`)
  }
 };
 document.addEventListener('input',e=>{
  let id=e.target.id;
  e.target.removeAttribute('aria-invalid');if(id==='reserve')st.reserve=e.target.checked;
+ if(id==='goalName'){const t=document.querySelector('.journeyTop h2');if(t)t.textContent=e.target.value.trim()||'Your goal'}
  if(id==='note'){st.text=e.target.value;st.source='From your note';readListing()}
  if(id==='extra'){st.recovery.extra=val('extra');$('extraRows').innerHTML=extraOptions(st.recovery.extra||0,0);st.recovery.part=0}
  if(id==='price'&&$('fees')){st.fees='';$('fees').innerHTML=feeChoices();$('feeNote').hidden=true}
  if(['monthNote','free','family','refund'].includes(id)){$('refundChoices').innerHTML=refundButtons();$('guess').textContent='Confirm the updated status.'}
+ if(['free','family'].includes(id))$('side').innerHTML=choice('side-before','Before')+choice('side-after','After');
  if(id==='monthNote'){$('side').innerHTML=choice('side-before','Before')+choice('side-after','After');for(const n of ['free','family','refund'])$(n).value=''}
+ if(['free','family','refund','monthNote'].includes(id))refreshMonthFields();
  const er=dialog.open?dialog.querySelector('.error'):$('error');if(er)er.hidden=true;
 });
 const acts={
@@ -648,20 +732,20 @@ const acts={
  compare:()=>compare(),chooseSplit,reduce:()=>propose(st.analysis.reduce,'reduce',3),
  updateDebt:()=>{const part=val('part');if(part==null||part>st.debt.expected.max)return warn('Choose from ₹0 to '+inr(st.debt.expected.max)+'.','part');return alternative('debt',{cap:2000,part})},
  close,about,examples,resume,exitLaptop:()=>{if(st.suspended&&!st.suspended.kabir)resume();else demo('base')},
- reset:()=>sheet('Reset this simulation?',`<p>Clear the current examples and start again with Aarav’s bike listing.</p>${actions(btn('resetNow','Reset demo'),btn('close','Cancel','plain'))}`),
+ reset:()=>sheet('Reset this simulation?',`<p>Clear the plan in this tab and start again with a blank goal.</p>${actions(btn('resetNow','Start over'),btn('close','Cancel','plain'))}`),
  resetNow:reset,capture:()=>go(1),confirm:()=>go(2),next1:()=>enter(false),manual:()=>enter(true),next2:confirmDetails,home:backHome,
  type:()=>{$('note').focus();$('note').select()},upload:openOCR,pick:()=>$('imageFile').click(),voice,
- hi:()=>{st.text='Mujhe yeh bike 2 saal mein chahiye. Price ₹1.2 lakh hai.';st.source='Sample transcript';go(1)},
- en:()=>{st.text='This bike costs ₹1,20,000. I want it in exactly two years.';st.source='Sample transcript';go(1)},
- save:()=>{if(st.fees!=='yes')return;if(st.rechecking)return propose(st.draft,'edit',2);st.saved=structuredClone(st.draft);backHome();notify('Saved to this simulation')},
+ hi:()=>{st.text='Mujhe ek laptop 12 mahine mein chahiye. Price ₹65,000 hai.';st.source='Sample transcript';go(1)},
+ en:()=>{st.text='I want a laptop for ₹65,000 in 12 months.';st.source='Sample transcript';go(1)},
+ save:()=>{if(st.fees!=='yes')return;if(st.rechecking)return propose(st.draft,'edit',2);st.saved=structuredClone(st.draft);backHome();$('live').textContent='Plan saved. '+$('title').textContent},
  edit:()=>{st.draft=structuredClone(st.saved);st.edit=true;st.reserve=true;st.fees='yes';go(2)},
  allocation:()=>{st.look=true;go(3)},actual:recordSheet,record:recordDeposit,price:priceSheet,confirmPrice,
- clearCheck:()=>{st.check=null;backHome()},bad:startBad,badedit:badEdit,readNote:parseBad,applyBad,remind:()=>exitBad(true),dismissBad:()=>exitBad(false),
+ checkedDeposit:()=>{exitBad(true);recordSheet()},clearCheck:()=>{st.check=null;backHome()},bad:startBad,badedit:badEdit,readNote:parseBad,applyBad,remind:()=>exitBad(true),dismissBad:()=>exitBad(false),
  sentExample:()=>{$('monthNote').value='₹3,000 ghar bhej diye. Ab ₹3,700 bache hain. Office se ₹2,300 aane hain.';parseBad()},
  recovery:()=>go(6),keep:()=>{st.kept=true;setNotice('Plan kept','Your confirmed facts stay recorded. Future instructions are unchanged.');backHome()},
  limit:newLimit,confirmLimit:async()=>{
-  const limit=val('limit');if(!limit||limit<=3000||!$('agreed').checked)return warn('Confirm a limit above ₹3,000, or keep the current amount.');
-  const table=await service('starts',{p:st.saved,limit});st.kept=false;st.recovery={type:'limit',limit,start:13,table};go(6)
+  const current=sched(st.saved,st.saved.month+1),limit=val('limit');if(!limit||limit<=current||!$('agreed').checked)return warn('Confirm a limit above '+inr(current)+', or keep the current amount.');
+  const table=await service('starts',{p:st.saved,limit});st.kept=false;st.recovery={type:'limit',limit,start:st.saved.month+1,table};go(6)
  },
  reviewLimit:()=>propose(addMonthly(st.saved,st.recovery.start,st.recovery.limit),'limit',6),
  extra:()=>{if(!st.saved.month){acts.edit();$('held').focus();$('held').select();notify('Enter total savings including the cleared amount once.');return}st.recovery={type:'extra',extra:null,part:0,oldState:st.recovery};go(6)},
@@ -672,12 +756,17 @@ const acts={
   return propose(withExtra(st.saved,v),'extra',6)
  },
  editProposal:()=>{if(st.debt)return debtEditor();if(st.kabir)return laptopOptions();let n=st.proposal.from;st.proposal=null;st.edit=n===2&&!st.rechecking;go(n)},approve:()=>handleDecision(true),decline:()=>handleDecision(false),holdKabir:()=>{st.kabir.answer='held';go(4)},
- rides:()=>{st.rides={costs:{released:sched(st.saved,st.saved.months),cost:3000,car:150,ride:50,priority:800},answers:[],started:false,more:false};go(8)},
+ futureEdit:()=>{st.rides.edit=true;go(8)},checkFuture:()=>{let cost=val('cost'),priority=val('priority');if(cost===null||priority===null)return warn('Enter both amounts. Use zero if a cost does not apply.');st.ownership={cost,priority};st.rides.edit=false;go(8)},
+ rides:()=>{if(!st.suspended){st.rides={edit:!st.ownership};return go(8)}st.rides={costs:{released:sched(st.saved,st.saved.months),cost:3000,car:150,ride:50,priority:800},answers:[],started:false,more:false};go(8)},
  rideCosts,applyCosts:()=>{for(let k of ['priority','cost','car','ride'])if(val(k)==null)return warn('Enter each cost in whole rupees.',k);for(let k of ['priority','cost','car','ride'])st.rides.costs[k]=val(k);acts.rideOverview()},
  startRides:()=>{st.rides.started=true;go(8)},rideOverview:()=>{Object.assign(st.rides,{started:false,answers:[],more:false});go(8)},
  skipRides:()=>{st.rides=null;backHome()},yesRide:()=>answerRide(true),noRide:()=>answerRide(false),undoRide:()=>{st.rides.answers.pop();st.rides.more=false;go(8,true)},moreRides:()=>{st.rides.more=true;go(8)},
- advance:()=>{let p=st.saved;if(st.check)return sheet('One detail is still open',`<p>Confirm what actually arrived in month ${st.check.month} before jumping ahead.</p>${btn('actual','Check deposit')}`);p.month=p.months;p.caseId=null;st.payment=null;st.version++;st.notice=null;backHome()},
- bill,billcheck:()=>{let price=val('bill');if(!price||!$('funds').checked)return warn('Confirm the price and access to funds.');st.payment={price,stage:snapshot(st.saved).held>=price?'ready':'short'};go(4)},
+ advance:()=>{
+  if(st.check)return sheet('One detail is still open',`<p>Confirm what actually arrived in month ${st.check.month} before looking ahead.</p>${btn('actual','Check deposit')}`);
+  st.preview=true;st.payment=null;go(4)
+ },
+ exitPreview:()=>{st.preview=false;st.payment=null;backHome()},
+ bill,billcheck:()=>{let price=val('bill');if(!price||!$('funds').checked)return warn('Confirm the price and access to funds.');const x=snapshot(st.saved);st.payment={price,stage:(st.preview?x.projected:x.held)>=price?'ready':'short'};go(4)},
  paid:()=>{if(st.payment?.stage==='ready'){st.payment.stage='paid';go(4)}},uncertain:()=>{st.payment.stage='unknown';go(4)},collected:()=>{st.payment.stage='collected';go(4)},holdEnd:()=>notify('Goal kept open. No purchase recorded.'),wait:()=>notify('Waiting for collection.')
 };
 function answerRide(yes){if(st.rides.answers.length<10)st.rides.answers.push(yes);go(8,true);if(!document.querySelector('[data-a="yesRide"]'))$('title').focus()}
@@ -702,3 +791,4 @@ document.addEventListener('click',e=>{
  if(a.startsWith('actual-')){$('actualAmount').value=(+tail).toLocaleString('en-IN')}
 });
 resumeSession();
+

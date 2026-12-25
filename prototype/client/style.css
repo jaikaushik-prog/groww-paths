@@ -323,3 +323,98 @@ dialog .line strong{font-size:14px;text-align:right}
  .s7 .line,.s7 .line strong,.s6 .line,.s6 .line strong{font-size:13px}
 }
 
+
+/* Goal-first entry and a persistent ledger for the same goal. */
+.infoBtn{color:var(--soft);gap:7px;font-size:14px;font-weight:600;min-height:42px}
+.infoBtn:hover{color:var(--green)}
+.infoBtn svg{color:var(--green)}
+.journey{border:1px solid #e1e9e8;overflow:hidden;border-radius:20px;background:#fff}
+.journeyTop{padding:28px 32px 0;background:#ecf9f6}
+.journeyTop>span,.cardTop>span{display:flex;align-items:center;gap:6px;color:#077658;font-size:14px;font-weight:700}
+.journeyTop h2,.cardTop h2{color:#24384a;font-size:30px;line-height:1.17;letter-spacing:-.95px;margin:8px 0 0;overflow-wrap:anywhere}
+.pathArt{display:block;background:#ecf9f6;width:100%;height:auto}
+.journey ol{padding:23px 30px 24px;list-style:none;margin:0;display:grid;gap:18px}
+.journey li{display:flex;align-items:center;gap:14px;position:relative}
+.journey li>span{background:#f3f5f8;color:#626c83;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.journey li.active>span{background:#dff7ee;color:#007758}
+.journey li b,.journey li small{display:block}
+.journey li b{font-size:15px;color:#374153}
+.journey li small{font-size:13px;color:#667086}
+.s1 .tools{border-top:1px solid #e9eeef;margin:0 12px;padding:5px 0;gap:4px}
+.s1 .tools small{margin-left:auto;padding-right:3px;font-size:12px;white-space:nowrap;color:var(--soft)}
+.s1 textarea{padding:18px;min-height:112px;font-size:17px}
+textarea::placeholder,input::placeholder{color:#858b9b;font-weight:400}
+.s1 .draftTip{display:flex;align-items:center;gap:7px;margin:14px 0;font-size:13px;color:var(--soft)}
+.draftTip svg{color:var(--green)}
+.draft{margin-top:17px}
+.draft .pair{padding-bottom:6px;border-bottom:1px solid var(--line);font-size:13px}
+.draft .pair b{color:var(--green)}
+.draft .line{font-size:14px;min-height:30px}
+.draft strong{overflow-wrap:anywhere}
+.cardTop{padding:23px 25px 19px;background:#edf9f5}
+.cardTop h2{font-size:26px;margin:8px 0 13px}
+.cardTop .pair,.cardTop b{color:#50616c}
+.ledgerSub{border-top:1px solid var(--line);margin:0 24px;padding:13px 0 16px}
+.ledgerCard .balance{border-top:none;padding:22px 0}
+.nameLabel{display:grid;gap:7px;margin:18px 0 8px;font-size:14px;color:var(--soft)}
+.nameLabel input{font:600 16px DM,Arial,sans-serif;padding:12px;border:1px solid #dae0e6;color:var(--ink);border-radius:10px;outline:none}
+.nameLabel input:focus{border-color:var(--cta);box-shadow:0 0 0 3px #e6faf3}
+.riskBox{margin:7px 0 0}
+.riskBox summary,.monthCapture summary{color:var(--green);font-size:15px}
+.s2 .riskBox+.fine{margin-top:0}
+.monthCapture{margin:7px 0 13px;border:0}
+.monthCapture textarea{border:1px solid var(--line);border-radius:10px}
+.mobileGoal{display:none}
+#side,#refundChoices{padding:6px 0}
+.s5 .field{border-bottom:1px solid #eff1f4}
+@media(min-width:861px){
+ .s1{padding:38px 0 42px}.s1 .workspace{padding:0}
+ .s2 .journey{margin-top:14px}
+ .s1 .composer{margin-top:24px}
+ .s2 .journeyTop>span{display:none}
+ .s2 .journeyTop h2{margin:0}
+ .s2 .pathArt{max-height:145px}
+}
+@media(max-width:860px){
+ .mobileGoal{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:-.15px;margin:6px 0 9px;color:var(--ink);overflow-wrap:anywhere}
+ .mobileGoal svg{color:var(--green);flex-shrink:0}
+ .s4 .mobileGoal,.s7 .mobileGoal:empty{display:none}
+ .s1 .workspace aside{margin:5px 0 21px}
+ .s1 .journey{display:flex;position:relative;background:#ecf9f6;border:0;border-radius:14px;align-items:center;justify-content:space-between;min-height:104px}
+ .s1 .journeyTop{background:none;padding:0 0 0 18px;width:62%;z-index:1}
+ .s1 .journeyTop>span,.s1 .journey ol{display:none}
+ .s1 .journeyTop h2{font-size:19px;margin:0;line-height:1.25;letter-spacing:-.5px}
+ .s1 .pathArt{width:76%;position:absolute;bottom:0;right:-6%;mask-image:linear-gradient(to right,transparent 5%,#000 38%)}
+ .s1 .tools{margin:0 9px;gap:2px}
+ .s1 .tool{padding:0 6px;font-size:13px}
+ .s1 .tools small{font-size:11px}
+ .s1 .composer textarea{min-height:96px}
+ .s1 .actions{margin-top:16px}
+ .s1 .draftTip{align-items:flex-start;font-size:13px}
+ .s4 .ledgerCard{border:1px solid #dfebe8;border-radius:14px;background:#edf9f5;overflow:hidden}
+ .s4 .cardTop{padding:12px 15px 0;display:flex;align-items:center;gap:6px}
+ .s4 .cardTop>span,.s4 .cardTop .pair span,.s4 .ledgerSub{display:none}
+ .s4 .cardTop h2{font-size:17px;letter-spacing:-.4px;margin:0;flex:1}
+ .s4 .cardTop .pair b{font-size:13px}
+ .s4 .ledgerCard .balance{padding:6px 0 13px;margin:0 15px;border:0;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .s4 .ledgerCard .balance>span{font-size:13px}
+ .s4 .ledgerCard .balance h2{font-size:18px;margin:0;letter-spacing:-.4px}
+ .s4 .ledgerCard .balance .pair,.s4 .ledgerCard .balance .track{grid-column:1/-1}
+ .s4 .ledgerCard .balance .track{margin:6px 0;background:#cfebe1}
+ .s4 .ledgerCard .pair{font-size:12px}
+ .s4 h1{margin-top:6px}
+ .s4 .context{margin-top:14px}
+ .s4 .links .item{padding:11px 0}
+ .s4 .content{margin-top:10px}
+ .s4 .goal.caseCard,.s4 .goal:not(.ledgerCard){display:none}
+}
+@media(max-width:390px){
+ .s1 .tools small{display:none}
+ .infoBtn{font-size:13px}.navRight{gap:1px}.s1 .journeyTop h2{font-size:17px}
+ .s1 .journey{min-height:94px}
+ .s1 .navRight .tiny{margin-right:-10px}
+}
+@media(max-width:355px){
+ .infoBtn svg{display:none}.infoBtn{font-size:12px}.s4 .ledgerCard .balance h2{font-size:16px}
+}
+

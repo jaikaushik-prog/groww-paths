@@ -19,25 +19,27 @@ async function waitFor(fn){
   if($('error'))warn(msg);else notify(msg)
  }finally{clearTimeout(message);busy=false;document.body.classList.remove('checking')}
 }
-// Store only confirmed numerical state in this tab, never raw notes, photos or pending approvals.
-const slot='groww.sim.'+Paths.rules.version;
+// Keep the confirmed goal label and plan in this tab. Never store raw notes, photos or pending approvals.
+const reviewer=new URLSearchParams(location.search).get('review')==='1';
+const slot='groww.goal.v4.'+Paths.rules.version+(reviewer?'.review':'');
 function remember(){
- if(st.suspended)return;
+ if(st.suspended||st.preview)return;
  try{
   if(!st.saved){sessionStorage.removeItem(slot);return}
   const {saved,check,recovery,payment,version,kept}=st;
-  sessionStorage.setItem(slot,JSON.stringify({saved,check,recovery,payment,version,kept}));
+  sessionStorage.setItem(slot,JSON.stringify({saved,check,recovery,payment,version,kept,goal:st.goal,ownership:st.ownership}));
  }catch{}
 }
 async function resumeSession(){
  let data;
  try{data=JSON.parse(sessionStorage.getItem(slot))}catch{}
- if(!data?.saved)return go(1);
+ if(reviewer){go(1);return examples()}
+ if(!data?.saved||!data.goal)return go(1);
  try{
    const x=await service('check',{p:data.saved});
    if(x.x?.held>=0){
     st={...newState(),...data,fees:'yes',reserve:true};
-    setNotice('Saved plan restored','This simulation is private to this tab.');
+    setNotice('Plan restored','Your last confirmed amounts are saved in this tab.');
     go(4);return;
    }
  }catch{notify('Unable to restore the previous simulation.')}
@@ -49,21 +51,48 @@ function rideState(c,answers){
   const min=released-cost+yes*diff+Math.min(0,left*diff),max=min+left*Math.abs(diff);
   return {diff,yes,left,min,max,stop:min>=priority||max<priority||!left,needed:diff>0?Math.max(0,Math.ceil((priority+cost-released)/diff)):null};
 }
-// An editable draft only. Reject unclear prices, EMIs, unrelated offers and multiple time periods.
-function extract(text){
-  const s=text.toLowerCase().replaceAll(',','').replace(/\btwo\b/g,'2').replace(/\bone\b/g,'1').replace(/\bthree\b/g,'3');
-  const spans=[...s.matchAll(/(\d+(?:\.\d+)?)\s*(years?|yrs?|saal|months?|mos?|mahine|mahina)\b/g)];
-  const periods=new Set(spans.map(m=>Number(m[1])*(/^(y|saal)/.test(m[2])?12:1)));
-  const months=periods.size===1?[...periods][0]:null;
-  const offers=/\b(emi|down\s*payment|cashback|discount|deposit|monthly|off|advance|starting|from|booking|saved|savings)\b|\/mo\b|%/.test(s);
-  const amounts=[...s.matchAll(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(lakh[s]?|lac[s]?|l|k)?\b/g)].map(m=>Number(m[1])*(m[2]?.startsWith('l')?1e5:m[2]==='k'?1e3:1)).filter(v=>v>=10000&&v<=10000000&&Number.isInteger(v));
-  const unique=[...new Set(amounts)];
-  const price=unique.length===1&&!offers?unique[0]:null;
-  return {price,months:Number.isInteger(months)&&months>=6&&months<=36?months:null,fees:/ex[- ]showroom|plus charges|excluding/.test(s),offers:offers||unique.length>1};
+// Only draft fields that can be confirmed by the user. Keep the goal label off the API.
+const monthsLong='january february march april may june july august september october november december'.split(' ');
+function dueMonth(n){
+ const d=new Date(),t=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'numeric',timeZone:'Asia/Kolkata'}).formatToParts(d);
+ const get=k=>+t.find(i=>i.type===k).value;
+ const index=get('month')-1+n;
+ return monthsLong[index%12].slice(0,3).replace(/^./,c=>c.toUpperCase())+' '+(get('year')+Math.floor(index/12));
 }
-// This example is explicitly a bike flow. Do not silently retitle an unrelated note.
-function otherGoal(text){
- return /\b(camera|phone|iphone|mobile|laptop|wedding|shaadi|course|fees?|tuition|vacation|trip|travel|holiday|rent|computer|flat|house|gold|car|stock|equity|shares?|mutual fund|scooter|tablet|macbook)\b/i.test(text)&&!/\b(bike|motor\s?bike|motorcycle|two.wheeler)\b/i.test(text);
+function extract(raw){
+ const s=raw.toLowerCase().replace(/(\d),(?=\d)/g,'$1').replace(/\b(one|two|three|six|twelve|eighteen|twenty four)\b(?=\s*(years?|months?))/g,t=>({one:1,two:2,three:3,six:6,twelve:12,eighteen:18,'twenty four':24})[t]);
+ const time=/\b(\d+(?:\.\d+)?)\s*(years?|yrs?|saal|months?|mos?|mahine|mahina)\b/g;
+ const spans=[...s.matchAll(time)],periods=new Set(spans.map(m=>Number(m[1])*(/^(y|saal)/.test(m[2])?12:1)));
+ const dateRE=/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*[,]?\s*(20\d{2})\b/g;
+ for(const t of s.matchAll(dateRE)){
+  const n=Array.from({length:37},(_,n)=>n).find(n=>dueMonth(n).toLowerCase()===t[1].slice(0,3)+' '+t[2]);
+  periods.add(n??-1);
+ }
+ const months=periods.size===1?[...periods][0]:null;
+ const noDate=s.replace(time,' ').replace(dateRE,' ');
+ const money=/(₹|rs\.?\s*|inr\s*)?\s*(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|l|k)?\b/g;
+ const values={price:[],held:[],monthly:[]};
+ for(const t of noDate.matchAll(money)){
+  const n=Number(t[2])*(t[3]?.startsWith('l')?1e5:t[3]==='k'?1000:1);
+  const pre=noDate.slice(Math.max(0,t.index-26),t.index).trim(),post=noDate.slice(t.index+t[0].length).trim();
+  const monthly=/^(?:(?:per|a|each|every|\/)\s*(?:mo(?:nth)?|mahina)|monthly|\/m\b)/.test(post)||/(monthly|per month)(?: limit| budget)?(?: is| of)?$/.test(pre);
+  const held=/(saved|already have|set aside|have saved|savings)(?: of| is| up)?$/.test(pre)||/^(?:already )?(?:saved|set aside|in savings)\b/.test(post);
+  if(!t[1]&&!t[3]&&n<1000&&!(monthly||held))continue;
+  if(!Number.isInteger(n)||n>1e7||/[-−]$/.test(pre))continue;
+  values[monthly?'monthly':held?'held':'price'].push(n);
+ }
+ const pick=key=>new Set(values[key]).size===1?values[key][0]:null;
+ const offers=/\b(emi|down\s*payment|cashback|discount|advance|starting from|booking|instalment|installment|off)\b|%/.test(s)||new Set(values.price).size>1;
+ return {price:offers?null:pick('price'),held:pick('held'),monthly:pick('monthly'),months:Number.isInteger(months)&&months>=6&&months<=36?months:null,fees:/ex[- ]showroom|plus charges|excluding|extra fees/.test(s),offers};
+}
+function labelFrom(raw){
+ // Accept amount-first notes as well as goal-first notes.
+ const afterAmount=raw.match(/(?:₹|inr|rs\.?|\b)\s*\d[\d,.]*\s*(?:lakh[s]?|lac[s]?|l|k)?\s+for\s+((?:a |an |my )?[\p{L}].*)/iu);
+ if(afterAmount&&!/\b(months?|years?|mahine|saal)\b/i.test(afterAmount[1].split(' ').slice(0,2).join(' ')))raw=afterAmount[1];
+ let clean=raw.trim().replace(/\s+/g,' ').replace(/^(?:i(?:’m|'m| am)?\s+)?(?:(?:want|plan|need|would like|hope)\s+(?:to\s+)?)?(?:(?:saving|save|buying|buy|purchase|fund|pay|get|afford|planning)\s+(?:for\s+)?)?(?:a |an |the |my |this )?/i,'');
+ clean=clean.replace(/^(?:mujhe|mera|meri)\s+(?:ek\s+)?/i,'').split(/(?:[;,!.?₹]|\b(?:inr|rs\.?|for|worth|costs?|costing|priced|with|by|within|in|after|before|ke liye|chahiye|of ₹|at ₹|budget|price|and i|i have|i can)\b|\d[\d,]*\s*(?:k|lakhs?|lacs?|years?|months?|saal|mahine)\b|\b\d{4,}\b)/i)[0].replace(/[\s:–-]+$/,'').trim();
+ if(!clean||/^(?:a|an|buy|saving|save|my|i|to|this|and|my goal|i'd like|to buy|goal|on|have|need|it|saved|in|start)$/i.test(clean)||!/\p{L}/u.test(clean))return '';
+ return (clean.charAt(0).toUpperCase()+clean.slice(1)).slice(0,55);
 }
 function extractMonth(raw){
  // Draft only. Refund state and transfer timing are always a separate confirmation.
@@ -83,4 +112,5 @@ function extractMonth(raw){
  let guess=/revers|unclear|unsure/.test(s)?'unknown':/reject|cancel/.test(s)?'cancelled':/already included|already in|jod ke|jud gaya|balance mein hai/.test(s)?'included':/abhi nahi|owes|pending|aane hain|milenge|still due/.test(s)?'pending':'unknown';
  return {...fields,guess};
 }
+
 
