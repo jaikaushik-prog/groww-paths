@@ -1,6 +1,6 @@
 # Groww Paths
 
-**[Open the planner ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)** · [Walk through all eight screens](docs/Walkthrough.md) · [Reproduce the numbers](docs/Verification.md)
+**[Open the planner ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)** · **[Open Aarav’s demo ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1&case=aarav)** · [Walk through all eight screens](docs/Walkthrough.md) · [Reproduce the numbers](docs/Verification.md)
 
 *PMx 2027 · Round 1 · UDGAM, IIT Guwahati · Independent student project*
 
@@ -20,7 +20,9 @@ Open the planner and describe a goal due in 6–36 months. You can type a senten
 
 **[Open the separate case library ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1)**
 
-The official problem and illustrative controls use their own session. Try these decisions from the Cases menu.
+Select **Judge demo** to open Aarav’s 24-month bike plan (brief, p. 12). Start with **Try One Bad Month**, then switch the family payment from **Before sending** to **After sending**. Or use **Cases** for the scenarios on p. 13 and the separate allocation examples. **My plan** keeps your own work in place while you explore.
+
+Here are four decisions to test.
 
 - **One Bad Month** — Switch between before and after a family payment. The same balance can support ₹700 or ₹3,000.
 - **The fourth deposit** — Review why the next deposit changes while ₹49,000 already invested stays in place. Compare ₹1,031 and ₹1,032 against the ₹2,000 stress limit.

@@ -37,21 +37,34 @@ let st=newState();
 const goal=()=>esc(st.goal||'Your goal');
 
 const isService=()=>/\b(course|fee|fees|tuition|degree|wedding|travel|trip|vacation|holiday|rent|tour|event|education|admission|training|classes|school|deposit|exam|mba|college|studies|fund|savings|move|moving|relocation)\b/i.test(st.goal);
-function reset(){st=newState();go(1)}
+function workspaceTabs(){
+ const demo=Boolean(st.suspended);
+ return `<nav class="modeTabs" aria-label="Prototype view">
+ <button type="button" data-a="myPlan" aria-pressed="${!demo}">My plan</button>
+ <button type="button" data-a="judgeDemo" aria-pressed="${demo}">${ic('CirclePlay',17)}Judge demo</button>
+ </nav>`;
+}
+function header(n){
+ const demo=Boolean(st.suspended);
+ const menu=demo?btn('examples',ic('PanelsTopLeft',18)+'<span>Cases</span>','demo','ChevronDown'):btn('about',ic('CircleHelp',18)+'How it works','infoBtn');
+ const restart=demo?tiny('reset','RotateCcw','Restart Aarav’s demo'):n!==1||st.saved?tiny('reset','RotateCcw','Start over'):'';
+ return `<header><div class="nav">${logo}${workspaceTabs()}<div class="navRight">${menu}${restart}</div></div></header>`;
+}
+function reset(){if(st.suspended)return demo('base');judgeView=null;st=newState();go(1)}
 function go(n,stay=false){
  close();seq++;$('toast').hidden=true;st.screen=n;
  const data=[null,capture,confirmPlan,verdict,home,oneBad,recover,review,future][n]();
  const showLabel=st.goal&&n!==1&&!st.kabir&&!st.debt;
  const step=n<=3&&!st.edit&&!st.look&&!st.rechecking;
  const hero=showLabel&&n!==2?`<div class="mobileGoal">${ic('Flag',15)}<span>${goal()}</span></div>`:'';
- $('app').innerHTML=`<header><div class="nav">${logo}<div class="navRight">${reviewer?btn('examples',ic('CirclePlay',18)+'<span>Cases</span>','demo','ChevronDown'):btn('about',ic('CircleHelp',18)+'How it works','infoBtn')}${n!==1||st.saved||reviewer?tiny('reset','RotateCcw','Start over'):''}</div></div></header>
+ $('app').innerHTML=`${header(n)}
  <main class="s${n}${st.preview?' preview':''}"><div class="workspace"><aside>${data.left??goalSide(data.p||st.saved)}</aside>
  <section class="task" aria-labelledby="title">
  ${hero}<div class="context">${data.back?tiny(data.back,'ArrowLeft','Back'):''}<span>${data.kicker}</span>${step?`<div class="steps" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<=n?'done':''}"></i>`).join('')}</div>`:''}</div>
  <h1 id="title" tabindex="-1">${data.title}</h1>${data.intro?`<p class="lead">${data.intro}</p>`:''}
  <div class="content">${data.body}</div><p id="error" class="error" role="alert" hidden></p>${data.actions||''}
  </section></div></main>
- <footer>${ic('ShieldCheck',16)}<span>PMx simulation · No money moves</span>${reviewer?btn('about','How it works','plain'):''}</footer>`;
+ <footer>${ic('ShieldCheck',16)}<span>PMx simulation · No money moves</span>${st.suspended?btn('about','How it works','plain'):''}</footer>`;
  if(!stay){window.scrollTo(0,0);$('title').focus({preventScroll:true})}
  $('live').textContent=data.title;remember();
 }
@@ -74,7 +87,7 @@ function journey(n){
  </svg><ol>${stages.map(([icon,name,desc],i)=>`<li class="${i+1<=n?'active':''}"><span>${ic(i+1<n?'Check':icon,19)}</span><div><b>${name}</b><small>${desc}</small></div></li>`).join('')}</ol></div>`;
 }
 function goalSide(p){
- const x=snapshot(p),time=p.months-p.month,paid=['paid','collected'].includes(st.payment?.stage),title=paid?(st.preview?'Simulated payment':'Payment recorded'):st.preview?'Payment preview':'Your goal';
+ const x=snapshot(p),time=p.months-p.month,paid=['paid','collected'].includes(st.payment?.stage),title=paid?(st.preview?'Simulated payment':'Payment recorded'):st.preview?'Payment preview':st.suspended?'Judge demo':'Your goal';
  return `<div class="goal ledgerCard"><div class="cardTop"><span>${ic('Flag',18)}${title}</span><h2>${goal()}</h2><div class="pair"><span>${time?time+' months left':'Payment date'}</span><b>${dueMonth(p.months)}</b></div></div>
  ${paid?`<div class="balance"><span>Left after payment</span><h2>${inr(x.held-st.payment.price,true)}</h2></div>`:`<div class="balance"><span>${st.preview?'Projected at deadline':p.month?'Balance after month '+p.month:'Starting balance'}</span><h2>${inr(x.held,true)}</h2>${progress(x.held,x.target)}<div class="pair"><span>${Math.floor(100*x.held/x.target)}% ${st.preview?'projected':'saved'}</span><span>of ${inr(x.target)}</span></div></div>`}
  ${time?`<div class="ledgerSub">${line('Next deposit',inr(x.next))}${line('Estimated at deadline',inr(x.projected,true))}</div>`:''}</div>`;
@@ -217,7 +230,7 @@ function verdict(){
  `${line('All debt at 7% · illustration',status(a.all.gap))}
  ${btn('compare','Compare risk and returns','plain','ChevronRight')}`}`}
  ${method(p)}`,
- actions:st.look?actions(btn('home','Back to my plan')):unknown?actions(btn('confirm','Check purchase price')):actions(btn('save',selected?'Save this allocation':'Save my plan'),btn('confirm','Edit budget','plain'))};
+ actions:st.look?actions(btn('home',st.suspended?'Back to the demo':'Back to my plan')):unknown?actions(btn('confirm','Check purchase price')):actions(btn('save',selected?'Save this allocation':'Save my plan'),btn('confirm','Edit budget','plain'))};
 }
 async function compare(share=st.share){
  const p=st.draft;
@@ -275,20 +288,23 @@ function home(){
  const p=st.saved,x=snapshot(p),end=p.month>=p.months,isRaise=p.caseId==='aarav_raise',job=p.caseId==='aarav_job',e=events[p.caseId],r=st.recovery,check=st.check;
  if(end||st.preview)return finish(p,x);
  const due=p.month+1,short=x.gap>.004;
+ const opening=st.suspended&&p.caseId==='aarav_base'&&!p.month&&!check&&!st.notice&&regular(p);
+ const profile=opening?'Aarav, 23, works in sales in Indore. He earns ₹35,000 a month and can save '+inr(p.monthly)+'. The bike costs '+inr(p.price)+' today. His emergency fund is separate.':'';
  const needsReview=!st.kept&&r&&short&&r.type!=='limit',promptLimit=isRaise&&!st.kept;
  const report=check?notice('Check saved. No deposit recorded.',check.remind?'Only count the refund if it arrived.':'Record one total. Don’t add the same refund twice.','CircleCheck'):st.notice?notice(...st.notice):'';
  const record=btn('actual','Record month '+(check?.month||(job?14:due))+' deposit',promptLimit||needsReview?'plain':'primary');
- const primary=check?btn('actual','Record month '+check.month+' total'):promptLimit?(r?.type==='limit'?btn('recovery','Compare start dates'):btn('limit','Check my new limit')):needsReview?btn('recovery','Review the gap'):record;
+ const primary=opening?btn('bad','Try One Bad Month'):check?btn('actual','Record month '+check.month+' total'):promptLimit?(r?.type==='limit'?btn('recovery','Compare start dates'):btn('limit','Check my new limit')):needsReview?btn('recovery','Review the gap'):record;
  const label=job?'Next deposit · Month 14':'Month '+due+' plan'+(x.nextSplit[1]?' · Split':' · Savings');
- return {kicker:check?'Deposit pending':p.month?'Month '+p.month+' of '+p.months:'Your plan · '+p.months+' months',title:check?'Month '+check.month+' check-in':e&&!st.notice?e[0]:short?estimateGap(x.gap):'On track for '+dueMonth(p.months),body:`
+ return {intro:profile,kicker:opening?'PMx case · '+p.months+' months':check?'Deposit pending':p.month?'Month '+p.month+' of '+p.months:'Your plan · '+p.months+' months',title:check?'Month '+check.month+' check-in':e&&!st.notice?e[0]:short?estimateGap(x.gap):'On track for '+dueMonth(p.months),body:`
  ${e&&!st.notice&&!check?`<p class="reason">${e[1]}</p>`:report}
  ${amounts(p,Boolean(check||e&&!st.notice||!short))}
- <div class="deposit">${check?`${line('Checked amount',inr(check.safe))}<p class="fine">${check.month>due?'Recording month '+check.month+' assumes full deposits in months '+due+'–'+(check.month-1)+'. ':''}Only confirm what actually arrived.</p>`:line(label,job?'₹3,000':inr(x.next))}
+ <div class="deposit${opening?' firstPayday':''}">${opening?`<b>Month 12 · A tight payday</b><p>He has ₹3,700 left, sends ₹3,000 home and is waiting for a ₹2,300 refund. How much can he save today?</p>`:check?`${line('Checked amount',inr(check.safe))}<p class="fine">${check.month>due?'Recording month '+check.month+' assumes full deposits in months '+due+'–'+(check.month-1)+'. ':''}Only confirm what actually arrived.</p>`:line(label,job?'₹3,000':inr(x.next))}
  ${primary}${check?btn('clearCheck','Dismiss check','plain'):promptLimit||needsReview?record:''}</div>
  <div class="links">
- ${!check&&!job?item('bad','CalendarClock','One Bad Month','Check how much you can spare this payday'):''}
+ ${opening?item('allocation','ChartPie','See the starting allocation','How the ₹40,000 and each ₹3,000 deposit are split')+item('actual','Wallet','Record month 1 deposit','Go through the plan one month at a time'):''}
+ ${!opening&&!check&&!job?item('bad','CalendarClock','One Bad Month','Check how much you can spare this payday'):''}
  ${r&&short&&st.kept&&r.type!=='extra'?item('recovery','CalendarClock','Review the gap','See what changed'):short&&!check&&!job&&!isRaise&&!needsReview?item('limit','TrendingUp','Compare a higher deposit','Only if more is available after bills'):''}
- ${item('allocation','ChartPie','Where my money goes')}
+ ${!opening?item('allocation','ChartPie','Where my money goes'):''}
  ${item('rides','Route','Try Your Future','Check your monthly budget after reaching this goal')}
  ${!check?item('advance','Flag','Preview payment day',dueMonth(p.months)+' · Assume the remaining deposits arrive'):''}
  </div>`,
@@ -329,13 +345,13 @@ function finish(p,x){
  const pay=st.payment,preview=st.preview;
  const held=preview?x.projected:x.held,done=pay?.stage==='collected',pending=pay?.stage==='unknown';
  const when=preview?'Payment preview · '+dueMonth(p.months):'Month '+p.months+' · Payment date';
- const exit=preview?btn('exitPreview','Back to my plan','plain'):'';
+ const exit=preview?btn('exitPreview',st.suspended?'Back to the demo':'Back to my plan','plain'):'';
  const side=preview?goalSide({...p,month:p.months,caseId:null}):goalSide(p);
  if(pay?.stage==='paid'||done){
   return {left:side,back:preview?'exitPreview':'',kicker:when,title:done?(preview?'Goal complete in this preview':'Goal complete'):isService()?'Payment recorded':'Confirm receipt',body:
   notice(done?goal()+' · Complete':preview?'Simulated payment':'External payment recorded',done?'You’ve reached your goal.':isService()?'Check that your payment was accepted.':'Confirm you received what you paid for.','CircleCheck')+
   line(preview?'Projected at deadline':'Available at deadline',inr(held,true))+line('Final bill',inr(pay.price))+line('Left after payment',inr(held-pay.price,true))+
-  (preview?hint('This is a preview. Your saved balance and deposits are unchanged.'):''),actions:done?actions(preview?btn('exitPreview','Return to my plan'):btn('reset','Start over')):actions(btn('collected',isService()?'Confirm goal reached':'Confirm I received it'),exit||btn('wait','Still waiting','plain'))};
+  (preview?hint('This is a preview. Your saved balance and deposits are unchanged.'):''),actions:done?actions(preview?btn('exitPreview',st.suspended?'Back to the demo':'Return to my plan'):btn('reset',st.suspended?'Restart demo':'Start over')):actions(btn('collected',isService()?'Confirm goal reached':'Confirm I received it'),exit||btn('wait','Still waiting','plain'))};
  }
  const gap=(pay?.price??x.target)-held,short=gap>.004;
  return {left:side,back:preview?'exitPreview':'',kicker:when,title:pending?'Check the payment first':short?moneyGap(gap)+' at the deadline':pay?.stage==='ready'?'The bill fits your budget':'Check the final cost',body:`
@@ -610,11 +626,48 @@ function caseHome(){
  ${debt?splitTable('Held now','Next deposit',z.before,yes?z.after:[0,3000,0])+line('Tested fall',inr((yes?z.edited:z.continued).loss,true))+
  (!yes?hint('The original deposit exceeds the accepted loss limit. Nothing has moved.','Info','amber'):''):
  splitTable('Before','Now',z.before,yes?z.after:z.before)+line('After a '+z.cut+'% fall',status(z.bill-(yes?z.change:z.stay)))}
- <p class="fine">This is a separate simulation. Your own plan is unchanged.</p>`,actions:actions(btn('resume','Return to my plan'),btn('examples','Try another scenario','plain'))};
+ <p class="fine">This is a separate simulation. Your own plan is unchanged.</p>`,actions:actions(btn('resume','Back to Aarav’s bike'),btn('examples','Try another scenario','plain'))};
+}
+// Off-screen controls stay in memory so incomplete forms survive tab changes.
+// Only a confirmed personal plan may reach session storage.
+let personalView=null,judgeView=null;
+function park(){
+ return {state:st,nodes:[...$('app').childNodes],scroll:window.scrollY};
+}
+function restore(view){
+ close();seq++;$('toast').hidden=true;
+ st=view.state;$('app').replaceChildren(...view.nodes);
+ window.scrollTo(0,view.scroll);$('title').focus({preventScroll:true});
+ $('live').textContent=$('title').textContent;
 }
 function suspend(){
- const old=st.suspended||st;st=newState();st.suspended=old;st.fees='yes';st.reserve=true;
+ if(!st.suspended&&$('app').firstChild)personalView=park();
+ st=newState();st.suspended=true;st.fees='yes';st.reserve=true;
 }
+function judgeDemo(){
+ if(st.suspended)return;
+ if(!judgeView)return demo('base');
+ personalView=park();restore(judgeView);judgeView=null;
+}
+function myPlan(){
+ if(!st.suspended)return;
+ close();judgeView=park();
+ if(personalView){restore(personalView);personalView=null;return}
+ // A direct judge link has never displayed the personal workspace.
+ const url=new URL(location.href);url.searchParams.delete('review');url.searchParams.delete('case');
+ history.replaceState(null,'',url);
+ return resumeSession();
+}
+async function start(){
+ const params=new URLSearchParams(location.search);
+ if(params.get('review')!=='1')return resumeSession();
+ await waitFor(async()=>{
+  await demo('base');
+  if(params.get('case')!=='aarav')examples();
+ });
+ if(!st.suspended){await resumeSession();notify('Couldn’t load the demo. Try Judge demo again.')}
+}
+
 
 // S08. The general cost check uses the selected goal. The transport drill belongs only to the separate case.
 function tryFuture(){
@@ -664,28 +717,43 @@ function rideCosts(){
 }
 // Presenter controls. The saved plan is suspended while a separate fixture is shown.
 function examples(){
- const rows=[['debt','ChartPie','The fourth deposit','₹1,07,000 bill · Existing debt fund'],['laptop','Laptop','Allocation change · Kabir’s laptop','Separate example · Equity to savings'],['base','Home','Original brief · Saved plan','Month 0 · Original numbers'],['bad','CalendarClock','One Bad Month','Month 12 · Reimbursement pending'],['raise','TrendingUp','Pay rises by 20%','Month 12 · Twelve full deposits'],['dip','TrendingDown','Equity falls 15%','Month 18'],['price','IndianRupee','Bike price rises 10%','Month 12'],['job','Pause','Two deposits missed','Months 12 and 13'],['rate','Percent','Policy rate cut','Month 6'],['rally','TrendingUp','Equity rises 25%','Month 12']];
- sheet('Demo scenarios',`<p>Competition cases run separately. Your own plan stays in its original tab.</p>
- ${st.suspended?item('resume','Undo2','Return to my original demo'):''}
- ${st.screen===4&&st.saved&&!st.kabir&&!st.payment&&st.saved.month<st.saved.months?item('advance','Flag','Jump to my payment date','Use my current plan and all remaining deposits'):''}
- ${rows.map(([id,i,t,s])=>item('demo-'+id,i,t,s)).join('')}${item('reset','RotateCcw','Reset everything','Return to a blank goal')}`)
+ const rows=[
+  ['base','Flag','Aarav’s bike','Start again · ₹1,20,000 today · 24 months'],
+  ['bad','CalendarClock','One Bad Month','Month 12 · Reimbursement pending'],
+  ['dip','TrendingDown','Equity falls 15%','Month 18'],
+  ['price','IndianRupee','Bike price rises 10%','Month 12'],
+  ['raise','TrendingUp','Pay rises by 20%','Month 12 · Twelve full deposits'],
+  ['job','Pause','Two deposits missed','Months 12 and 13'],
+  ['rate','Percent','Policy rate cut','Month 6'],
+  ['rally','TrendingUp','Equity rises 25%','Month 12'],
+  ['debt','ChartPie','The fourth deposit','₹1,07,000 bill · Existing debt fund'],
+  ['laptop','Laptop','Allocation change · Kabir’s laptop','Equity to savings']
+ ];
+ const options=list=>list.map(([id,i,t,s])=>item('demo-'+id,i,t,s)).join('');
+ sheet('Demo scenarios',`<p>Choosing a case restarts the demo with new numbers. Your own plan stays separate.</p>
+ ${st.screen===4&&st.saved&&!st.kabir&&!st.payment&&!st.preview&&st.saved.month<st.saved.months?item('advance','Flag','Jump to payment day','Assume the remaining deposits arrive'):''}
+ <h3>Aarav’s plan</h3>${options(rows.slice(0,2))}
+ <h3>Three scenarios from the brief</h3>${options(rows.slice(2,5))}
+ <h3>More changes to test</h3>${options(rows.slice(5,8))}
+ <h3>Two other allocation decisions</h3>${options(rows.slice(8))}
+ ${item('myPlan','Undo2','Return to my plan')}`)
 }
 async function demo(id){
  if(id==='laptop')return alternative('equity',{cut:15,tight:0},true);
  if(id==='debt')return alternative('debt',{cap:2000,part:0},true);
  const result=await service('scenario',{mode:id==='bad'?'base':id});
- suspend();st.goal='Bike · Official case';st.saved=result.p;st.analysis=result.analysis;
+ suspend();st.goal='Aarav’s bike';st.saved=result.p;st.analysis=result.analysis;
  if(id==='bad')return startBad();
  if(['job','price'].includes(id))st.recovery={type:id,old:snapshot(basePlan()).gap,delta:snapshot(st.saved).gap-snapshot(basePlan()).gap};
  go(4)
 }
-function resume(){st=st.suspended||newState();go(st.screen)}
+function resume(){return demo('base')}
 function about(){
  sheet('About this simulation',`<p>Independent PMx 2027 concept for planning a single goal. No account connection, trade, payment, advice or real notification. Use made-up amounts only.</p>
  <h3>What works here</h3><p>Image reading runs locally. Short typed notes use limited rules. Voice uses an editable sample transcript. No live language model or microphone. Confirm every input.</p>
  <h3>How the numbers work</h3><p>The server checks your numerical inputs, calculates plans and rechecks changes before approval. Interactive previews use the same calculation rules. No market feed or predicted equity returns.</p>
  <p>We add deposits at month-end. The model assumes 3% annual interest in savings, an illustrative 7% return on debt and 5% annual cost growth. Interest is credited annually. Figures are before tax and fees.</p>
- <h3>Privacy</h3><p>Your saved plan can resume in this tab. Sample scenarios are temporary. Reset to clear it. Your goal name stays in the tab. The service checks the numbers without storing a profile. Notes and photos stay in the browser. Screenshots are read in memory and discarded. No sign-in or analytics.</p>${actions(btn('close','Got it'))}`)
+ <h3>Privacy</h3><p>Your saved plan can resume in this tab. Judge demo runs separately. Switch back to My plan to pick up where you left off. Start over in My plan to clear your saved goal. Your goal name stays in the tab. The service checks the numbers without storing a profile. Notes and photos stay in the browser. Screenshots are read in memory and discarded. No sign-in or analytics.</p>${actions(btn('close','Got it'))}`)
 }
 function readListing(){
  $('extracted').innerHTML=captureFields();
@@ -731,8 +799,8 @@ const acts={
  recheck:()=>{st.draft=structuredClone(st.saved);st.edit=false;st.look=false;st.rechecking=true;go(2)},
  compare:()=>compare(),chooseSplit,reduce:()=>propose(st.analysis.reduce,'reduce',3),
  updateDebt:()=>{const part=val('part');if(part==null||part>st.debt.expected.max)return warn('Choose from ₹0 to '+inr(st.debt.expected.max)+'.','part');return alternative('debt',{cap:2000,part})},
- close,about,examples,resume,exitLaptop:()=>{if(st.suspended&&!st.suspended.kabir)resume();else demo('base')},
- reset:()=>sheet('Reset this simulation?',`<p>Clear the plan in this tab and start again with a blank goal.</p>${actions(btn('resetNow','Start over'),btn('close','Cancel','plain'))}`),
+ close,about,examples,resume,myPlan,judgeDemo,exitLaptop:resume,
+ reset:()=>st.suspended?sheet('Restart Aarav’s demo?',`<p>Go back to the original 24-month plan. Your own goal stays unchanged.</p>${actions(btn('resetNow','Restart demo'),btn('close','Cancel','plain'))}`):sheet('Reset this simulation?',`<p>Clear the plan in this tab and start again with a blank goal.</p>${actions(btn('resetNow','Start over'),btn('close','Cancel','plain'))}`),
  resetNow:reset,capture:()=>go(1),confirm:()=>go(2),next1:()=>enter(false),manual:()=>enter(true),next2:confirmDetails,home:backHome,
  type:()=>{$('note').focus();$('note').select()},upload:openOCR,pick:()=>$('imageFile').click(),voice,
  hi:()=>{st.text='Mujhe ek laptop 12 mahine mein chahiye. Price ₹65,000 hai.';st.source='Sample transcript';go(1)},
@@ -790,5 +858,4 @@ document.addEventListener('click',e=>{
  }
  if(a.startsWith('actual-')){$('actualAmount').value=(+tail).toLocaleString('en-IN')}
 });
-resumeSession();
-
+start();

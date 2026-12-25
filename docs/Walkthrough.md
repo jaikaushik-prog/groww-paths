@@ -1,4 +1,4 @@
-[Groww Paths](../README.md) / [Open the app](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/) / [Competition cases](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1)
+[Groww Paths](../README.md) / [Open the app](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/) / [Aarav’s demo](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1&case=aarav) / [Competition cases](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1)
 
 # One plan across eight screens
 
@@ -19,6 +19,13 @@ The dashboard is the place to return to between decisions. You can reach payment
 
 Check the final bill and availability of funds. If the amount is short, payment stays blocked. If the payment status is unclear, recheck it. Confirm an external payment and receipt separately. A preview can be dismissed at any point. A plan with recorded deposits resumes in the same tab after reload.
 
-### Separate testing workspace
+### Judge demo
 
-The competition link opens the case menu. It includes the official scenario and independent controls. The vehicle-specific ride test is confined to the transport case. The general planner uses the costs entered for the goal.
+Choose **Judge demo** in the top bar or follow the direct link above. It opens the saved plan from the brief (p. 12). The payday exercise is our illustration.
+
+1. See how a ₹1,20,000 bike today becomes a ₹1,32,300 target in 24 months. Open **See the starting allocation** to check the split and return to the demo.
+2. Choose **Try One Bad Month**. With ₹3,700 in hand, toggle the timing of the ₹3,000 payment home. A pending ₹2,300 refund adds nothing today.
+3. Choose **Before sending**, save the check, then record ₹700 for month 12. The recovery screen separates this month’s impact from the original shortfall.
+4. Use **Cases** to run another scenario or **My plan** to return to your own work. Switching views keeps unfinished inputs in memory. Reloading only restores a saved personal plan. The restart button in Judge demo resets the case alone.
+
+The competition cases link opens the case menu. It includes the official scenario and independent controls. The vehicle-specific ride test is confined to the transport case. The general planner uses the costs entered for the goal.

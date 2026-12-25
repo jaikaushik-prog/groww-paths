@@ -20,8 +20,7 @@ async function waitFor(fn){
  }finally{clearTimeout(message);busy=false;document.body.classList.remove('checking')}
 }
 // Keep the confirmed goal label and plan in this tab. Never store raw notes, photos or pending approvals.
-const reviewer=new URLSearchParams(location.search).get('review')==='1';
-const slot='groww.goal.v4.'+Paths.rules.version+(reviewer?'.review':'');
+const slot='groww.goal.v4.'+Paths.rules.version;
 function remember(){
  if(st.suspended||st.preview)return;
  try{
@@ -33,7 +32,6 @@ function remember(){
 async function resumeSession(){
  let data;
  try{data=JSON.parse(sessionStorage.getItem(slot))}catch{}
- if(reviewer){go(1);return examples()}
  if(!data?.saved||!data.goal)return go(1);
  try{
    const x=await service('check',{p:data.saved});
@@ -112,5 +110,3 @@ function extractMonth(raw){
  let guess=/revers|unclear|unsure/.test(s)?'unknown':/reject|cancel/.test(s)?'cancelled':/already included|already in|jod ke|jud gaya|balance mein hai/.test(s)?'included':/abhi nahi|owes|pending|aane hain|milenge|still due/.test(s)?'pending':'unknown';
  return {...fields,guess};
 }
-
-

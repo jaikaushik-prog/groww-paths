@@ -2,7 +2,7 @@
 
 [Open the simulation](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/) · PMx 2027 Round 1 · Independent student prototype
 
-Use fictional values only. No account connection, transactions, personal advice or guarantees. No live model calls. Notes and listing images are processed locally. A saved plan survives reloads in the same tab. Reset clears it. There is no pre-filled user, item, price or budget. The [competition cases](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1) use a separate workspace.
+Use fictional values only. No account connection, transactions, personal advice or guarantees. No live model calls. Notes and listing images are processed locally. A saved plan survives reloads in the same tab. Reset clears it. **My plan** starts with a blank goal. **[Judge demo](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1&case=aarav)** opens Aarav’s saved plan from the brief (p. 12). Select **Try One Bad Month** to check the payment timing, or **Cases** for other examples. Switching views retains unfinished inputs in memory. Restarting the demo leaves the personal plan alone. The [competition cases](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1) use a separate workspace.
 
 ## Follow one goal
 
@@ -24,5 +24,3 @@ Use Node.js 22 or newer. Run `npm start` from this directory and open [the local
 Open the competition link above and select **The fourth deposit**. Compare the loss on the existing ₹49,000 with the loss after adding another ₹3,000. Edit, decline or approve a future deposit. Use Kabir’s laptop to compare an actual change to the holdings with a decision to keep them. Use One Bad Month to check whether a refund was already counted.
 
 The original Python prototype and generated HTML are preserved in version history. They are superseded.
-
-

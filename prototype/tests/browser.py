@@ -21,7 +21,8 @@ def run(browser,width):
     def check():
         p.wait_for_function("!!document.querySelector('main')&&!document.body.classList.contains('checking')")
         assert not errors, errors
-        if 'review=' not in p.url:
+        assert p.locator('.modeTabs button[aria-pressed=true]').count()==1
+        if p.locator('[data-a="myPlan"][aria-pressed="true"]').count():
             visible=p.locator('body').inner_text().lower()
             for unwanted in ('aarav','bike','kabir','motorcycle','on-road','auto ride'):
                 assert unwanted not in visible,unwanted
@@ -54,6 +55,18 @@ def run(browser,width):
         p.goto(url); check();snap('entry')
         absent('examples')
         assert not p.locator('#note').input_value()
+        expect('My plan','Judge demo')
+        write('note','My own course fees')
+        click('judgeDemo');expect('Aarav’s bike','₹15,779','Try One Bad Month','₹1,32,300');snap('demo')
+        click('allocation');expect('₹15,779','₹40,000','₹3,000');click('home','actual');expect('Month 1 ·')
+        click('close','bad')
+        expect('₹700 fits today');click('timing-after');expect('₹3,000 fits today');snap('demo-payday')
+        click('myPlan')
+        assert p.locator('#note').input_value()=='My own course fees'
+        click('judgeDemo');expect('₹3,000 fits today')
+        click('reset','resetNow');expect('Aarav’s bike','Try One Bad Month')
+        click('myPlan');assert p.locator('#note').input_value()=='My own course fees'
+        write('note','')
         click('voice','hi','next1')
         assert p.locator('#goalName').input_value()=='Laptop'
         assert p.locator('#months').input_value()=='12'
@@ -61,12 +74,19 @@ def run(browser,width):
         reset()
         write('note','I want to buy a laptop for ₹65,000 in 12 months. I have saved ₹15,000. I can save ₹4,500 per month.')
         expect('Laptop','₹65,000','₹15,000','₹4,500')
-        click('next1','next2');expect('Check whether')
+        click('next1');write('monthly',4900);click('judgeDemo','examples','demo-debt','myPlan')
+        assert p.locator('#monthly').input_value()=='4900'
+        write('monthly',4500);click('next2');expect('Check whether')
         click('fee-unsure','#reserve','next2');absent('save')
         click('confirm','fee-yes','next2')
         expect('₹70,192.50','₹68,250','Laptop')
         click('compare');absent('chooseSplit');click('close','save','allocation','home')
         p.reload();p.wait_for_selector('.s4');check();expect('Plan restored','Laptop')
+        previous=p.evaluate('JSON.stringify(sessionStorage)')
+        click('judgeDemo','reset','resetNow','bad','remind','actual','actual-700','record')
+        expect('₹2,369','₹4,492','₹18,148.15')
+        click('myPlan');expect('Laptop','₹4,500','₹70,192.50')
+        assert previous==p.evaluate('JSON.stringify(sessionStorage)')
         click('bad');expect('Month 1','₹4,500')
         assert not p.locator('#free').input_value()
         write('free',2600);write('family',2000);write('refund',1500)
@@ -100,6 +120,11 @@ def run(browser,width):
         click('exitPreview');expect('Camera','₹2,600')
         assert len(seen)==8,seen
         print('USER FLOW PASS',width,'px',len(actions),'clicks',sorted(seen),flush=True)
+        p.goto(url+'?review=1&case=aarav');p.wait_for_selector('.s4');check()
+        expect('Aarav’s bike','Try One Bad Month','₹15,779')
+        assert not p.locator('dialog[open]').count()
+        click('bad','myPlan');expect('Camera','₹2,600')
+        assert 'review=' not in p.url
         p.goto(url+'?review=1');p.wait_for_selector('dialog[open]');check();click('demo-bad')
         expect('₹700 fits today','₹18,148.15','₹18,869.15')
         click('timing-after');expect('₹3,000 fits today')
@@ -148,7 +173,7 @@ def run(browser,width):
         demo('debt');expect('₹49,000','₹1,959.57','₹2,077.16');snap('debt')
         click('editProposal');write('part',1032);click('updateDebt');expect('Choose from')
         write('part',1031);click('updateDebt');expect('₹1,031','₹1,969');click('decline');expect('Change declined','₹2,077.16')
-        demo('debt');click('approve');expect('₹1,959.57','₹49,000');click('resume');expect('What are you saving for?');demo('base')
+        demo('debt');click('approve');expect('₹1,959.57','₹49,000');click('resume');expect('Aarav’s bike');demo('base')
         click('examples','advance','bill','#funds','billcheck');expect('short at the deadline');absent('paid')
         p.goto(url);p.wait_for_selector('.s4');expect('Camera');reset();fresh(held=54000)
         click('fee-yes','#reserve','tight-full','flex-yes');write('spare',3000);write('comfort',0)
@@ -186,5 +211,3 @@ if __name__=='__main__':
         try:
             for width in (sys.argv[1:] or ['390','320','1366']): run(browser,int(width))
         finally: browser.close()
-
-
