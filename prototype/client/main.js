@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const ic=(n,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[n]||shapes.CircleCheck}</svg>`;
 
-const logo=`<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><clipPath id="brand-crop"><circle cx="18" cy="18" r="18"/></clipPath><g clip-path="url(#brand-crop)"><path fill="#5367ff" d="M0 0h36v36H0z"/><path fill="#00b386" d="M-1 18l10-8 9 9L35 6v31H-1z"/><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" d="M-1 18l10-8 9 9L35 6"/></g></svg>Groww<span>Paths</span></div>`;
+const logo=`<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><image href="assets/groww-mark.svg" width="36" height="36"/></svg>Groww<span>Paths</span></div>`;
 const btn=(a,label,cl='primary',ico='',off=false)=>`<button type="button" data-a="${a}" class="${cl}" ${off?'disabled':''}>${label}${ico?ic(ico,18):''}</button>`;
 const tiny=(a,i,t)=>`<button type="button" data-a="${a}" class="tiny" title="${t}" aria-label="${t}">${ic(i)}</button>`;
 const line=(k,v,cl='')=>`<div class="line ${cl}"><span>${k}</span><strong>${v}</strong></div>`;
