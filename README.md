@@ -1,6 +1,6 @@
 # Groww Paths
 
-**[Watch the 70-second video ↗](https://jaikaushik-prog.github.io/groww-paths/demo/)** · **[Open the planner ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)** · **[Open Aarav’s demo ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1&case=aarav)** · [Walk through all eight screens](docs/Walkthrough.md) · [Reproduce the numbers](docs/Verification.md)
+**[Watch the 90-second demo ↗](https://jaikaushik-prog.github.io/groww-paths/demo/)** · **[Open the planner ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/)** · **[Open Aarav’s demo ↗](https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1&case=aarav)** · [Walk through all eight screens](docs/Walkthrough.md) · [Reproduce the numbers](docs/Verification.md)
 
 *PMx 2027 · Round 1 · UDGAM, IIT Guwahati · Independent student project*
 
