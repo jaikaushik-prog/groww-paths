@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#091e30">
 <meta name="robots" content="noindex">
-<title>Groww Paths · Aarav’s bike plan | PMx 2027</title>
-<meta name="description" content="Watch Aarav work out how much he can save after sending money home. A 70-second student prototype walkthrough.">
+<title>Groww Paths · Product demo | PMx 2027</title>
+<meta name="description" content="Jai Kaushik demonstrates Groww Paths, a student prototype for planning a first big purchase. Explore the monthly budget, risk checks and recovery options.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#43edc2;--text:#f7fbff;--soft:#bad0db}
 body{margin:0;background:#091e30;color:var(--text);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(94vw,1160px,calc(max(62vh,100vh - 188px)*16/9));margin:0 auto;padding:clamp(16px,3vh,36px) 0}
+main{width:min(94vw,1160px,calc(max(62vh,100vh - 215px)*16/9));margin:0 auto;padding:clamp(16px,3vh,36px) 0}
 header,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.03em;line-height:1.15;margin:5px 0 0}
 small{font-size:12px;font-weight:650;color:var(--mint);letter-spacing:.1em;text-transform:uppercase}
@@ -22,7 +22,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid whi
 #try:hover{background:#a2ffe4}
 .player{position:relative;overflow:hidden;border-radius:14px;background:#10283d;box-shadow:0 0 0 1px #395067,0 16px 54px #00132644;margin:20px auto 16px}
 video{display:block;width:100%;height:auto;aspect-ratio:16/9}
-button{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:clamp(48px,6.6vw,78px);aspect-ratio:1;border:3px solid #fff9;border-radius:100%;background:#43edc2;color:#051e32;box-shadow:0 3px 18px #02122077;cursor:pointer;align-items:center;justify-content:center}
+button{position:absolute;inset:50% auto auto 54%;transform:translate(-50%,-50%);width:clamp(48px,6.6vw,78px);aspect-ratio:1;border:3px solid #fff9;border-radius:100%;background:#43edc2;color:#051e32;box-shadow:0 3px 18px #02122077;cursor:pointer;align-items:center;justify-content:center}
 button:not([hidden]){display:flex}button:hover{background:#a2ffe4}
 button svg{width:53%;margin-left:5%}
 footer{color:var(--soft);font-size:14px;flex-wrap:wrap}
@@ -32,29 +32,37 @@ summary{display:list-item;width:fit-content}
 details p{line-height:1.6}
 @media(max-width:670px){main{width:92vw}header{flex-wrap:wrap}#try{font-size:13px;padding:8px 11px}h1{font-size:20px}small{font-size:10px}.player{border-radius:8px;margin:17px auto}footer{font-size:13px}.links{gap:8px}}
 @media(max-height:500px) and (orientation:landscape){main{width:min(96vw,150vh);padding:8px 0}header small{display:none}header h1{font-size:17px;margin:0}#try{padding:5px 10px;font-size:12px}.player{margin:9px auto}}
+nav{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;margin:12px 0 0}nav a{font-weight:500;color:#d4e4eb;text-decoration:none}nav a span{color:var(--mint);font-variant-numeric:tabular-nums;font-weight:650}nav a:hover{text-decoration:underline}details p{font-size:16px}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div><small>PMx 2027 · Round 1</small><h1>Groww Paths · Aarav’s bike plan</h1></div>
+<div><small>PMx 2027 · Round 1</small><h1>Groww Paths · Product demo</h1></div>
 <a id="try" href="https://groww-paths-pmx27.tanmandrill64.chatgpt.site/?review=1&amp;case=aarav" target="_blank" rel="noopener">Try the simulation <span aria-hidden="true">↗</span></a>
 </header>
 <div class="player">
-<video id="film" aria-label="Groww Paths animated walkthrough with narration and English captions" controls playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080">
-<source src="Groww-Paths-Demo.mp4" type="video/mp4">
-<a href="Groww-Paths-Demo.mp4">Open video</a>
+<video id="film" aria-label="Groww Paths animated walkthrough with narration and English captions" controls playsinline preload="metadata" poster="poster.jpg?v=2" width="1920" height="1080">
+<source src="Groww-Paths-Demo.mp4?v=2" type="video/mp4">
+<a href="Groww-Paths-Demo.mp4?v=2">Open video</a>
 </video>
-<button hidden id="play" aria-label="Play the 70-second demo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.8C5 2.4 6.5 1.6 7.7 2.3L22 10.5c1.2.7 1.2 2.3 0 3L7.7 21.7C6.5 22.4 5 21.6 5 20.2Z"/></svg></button>
+<button hidden id="play" aria-label="Play the 90-second demo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.8C5 2.4 6.5 1.6 7.7 2.3L22 10.5c1.2.7 1.2 2.3 0 3L7.7 21.7C6.5 22.4 5 21.6 5 20.2Z"/></svg></button>
 </div>
-<footer><span>Animated walkthrough · 1 min 10 sec · English captions</span><a href="Groww-Paths-Demo.mp4" download>Download MP4 ↓</a></footer>
+<footer><span>Animated walkthrough · 1 min 30 sec · English captions</span><a href="Groww-Paths-Demo.mp4?v=2" download="Groww-Paths-Demo.mp4">Download MP4 ↓</a></footer>
+<nav aria-label="Video chapters"><a href="#film" data-t="0"><span>0:00</span> Intro</a><a href="#film" data-t="18.9"><span>0:18</span> Set a goal</a><a href="#film" data-t="30"><span>0:30</span> Plan</a><a href="#film" data-t="39.66"><span>0:39</span> Risk</a><a href="#film" data-t="48.21"><span>0:48</span> Payday</a><a href="#film" data-t="54.7"><span>0:54</span> AI check</a><a href="#film" data-t="69.61"><span>1:09</span> Recovery</a><a href="#film" data-t="78.72"><span>1:18</span> Future costs</a></nav>
 <details><summary>Read the transcript</summary>
-<p>Aarav has ₹3,700 left this month. Can he save ₹3,000 for this bike? That depends. Has he sent money home yet?</p>
-<p>Meet Groww Paths. Aarav has two years to buy his bike. Even saving ₹3,000 per month, he’s nearly ₹16,000 short. Until he confirms how much he can afford to lose, Paths keeps the plan in savings.</p>
-<p>Now it’s month 12. The money for home is still due, and his refund hasn’t arrived. So he can save just ₹700 today.</p>
-<p>Here’s where AI could help. It reads his note and asks what’s already in the balance. Aarav confirms. Fixed rules do the maths.</p>
-<p>If he can afford ₹4,500 a month after bills, starting next month still works. Waiting one more month leaves him short. Aarav can approve, edit or decline. This is a simulation. No money moves.</p>
-<p>The comparison assumes a ₹700 deposit in month 12 and 3% annual savings interest. Starting ₹4,500 in month 13 leaves ₹99.35 at the deadline. Waiting until month 14 leaves a ₹1,441.90 gap.</p>
+<p>Hi, I’m Jai Kaushik from BITS Pilani. And this is Groww Paths, a prototype I built to help new earners plan their first big purchase.</p>
+<p>Whether I’m saving for a laptop, a course or a bike, I have three questions. How much should I save each month? Where should I keep it? And what if I fall behind? Let me show you how.</p>
+<p>I upload a bike listing, confirm the price and set a two-year deadline. I add what I’ve already saved and what I can spare after bills.</p>
+<p>Paths shows me what the bike might cost by then, how much I’m on track to save, and what I’d need each month to close the gap.</p>
+<p>Now, I might be comfortable taking risks, but can I afford a loss? If I can’t, Paths keeps my deposit in savings.</p>
+<p>Fast forward to payday. I type, “I have ₹3,700 left. I send ₹3,000 home every month.”</p>
+<p>Here’s where AI could help. “Have you already sent the money?”</p>
+<p>If I have, I can save my usual ₹3,000. If I haven’t, that money still needs to go home. I can save only ₹700.</p>
+<p>I record the smaller deposit. The calculator shows me what it’ll take to catch up and what happens if I wait another month.</p>
+<p>I can approve the change, edit it or keep my current plan.</p>
+<p>And before I buy the bike, I can even check whether fuel and maintenance fit my budget.</p>
+<p>This is a simulation. No money moves.</p>
 </details>
 <p style="color:#aec7d2;font-size:13px">Independent student prototype. The AI check is illustrative. The simulation uses fixed rules and moves no money.</p>
 </main>
@@ -64,5 +72,10 @@ play.hidden=false;
 play.addEventListener('click',()=>film.play().catch(()=>{play.hidden=true;film.controls=true}));
 film.addEventListener('play',()=>{play.hidden=true});
 film.addEventListener('ended',()=>{play.hidden=false});
+document.querySelectorAll('nav a').forEach(link=>link.addEventListener('click',e=>{
+ e.preventDefault();
+ const jump=()=>{film.currentTime=Number(link.dataset.t);film.play().catch(()=>{play.hidden=false})};
+ if(film.readyState>0)jump();else{film.addEventListener('loadedmetadata',jump,{once:true});film.load()}
+}));
 </script>
 </body></html>
